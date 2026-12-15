@@ -53,7 +53,7 @@
         "pullovers": {
           "type": "collection",
           "settings": {
-            "collection": "pullover",
+            "collection": "knitwear",
             "title": "Knitwear"
           }
         },
@@ -74,7 +74,7 @@
         "tops": {
           "type": "collection",
           "settings": {
-            "collection": "tops",
+            "collection": "shirts",
             "title": "Shirts"
           }
         },
@@ -82,6 +82,7 @@
           "type": "collection",
           "settings": {
             "collection": "sets",
+            "image": "shopify://shop_images/DSC09973_1.jpg",
             "title": "Sets"
           }
         },
