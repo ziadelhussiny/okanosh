@@ -21,13 +21,13 @@
       class="header__icon header__icon--search header__icon--summary link focus-inset modal__toggle zm-search-pill"
       aria-haspopup="dialog"
       aria-label="{{ pill_label | escape }}"
+      aria-keyshortcuts="/"
     >
       <span class="zm-search-pill__inner">
         <span class="svg-wrapper zm-search-pill__icon">
           {{- 'icon-search.svg' | inline_asset_content -}}
         </span>
         <span class="zm-search-pill__label">{{ pill_label | escape }}</span>
-        <kbd class="zm-search-pill__kbd" aria-hidden="true">/</kbd>
         <span class="svg-wrapper header__icon-close zm-search-pill__close">
           {{- 'icon-close.svg' | inline_asset_content -}}
         </span>

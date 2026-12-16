@@ -1,0 +1,68 @@
+{%- assign contact_form_id = 'ZiadContactPageForm-' | append: section.id -%}
+{%- render 'ziad-contact-content',
+  eyebrow: section.settings.eyebrow,
+  heading: section.settings.heading,
+  intro: section.settings.intro,
+  phone: section.settings.phone,
+  email: section.settings.email,
+  address: section.settings.address,
+  response_note: section.settings.response_note,
+  form_id: contact_form_id
+-%}
+
+{% schema %}
+{
+  "name": "Ziad contact page",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Contact"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "We are here to help."
+    },
+    {
+      "type": "textarea",
+      "id": "intro",
+      "label": "Intro text",
+      "default": "Questions about a piece, sizing, an order or a return? Send us a note and our team will get back to you."
+    },
+    {
+      "type": "text",
+      "id": "phone",
+      "label": "Phone / WhatsApp",
+      "default": "01000793336"
+    },
+    {
+      "type": "text",
+      "id": "email",
+      "label": "Email",
+      "default": "Okanosh.eg@gmail.com"
+    },
+    {
+      "type": "textarea",
+      "id": "address",
+      "label": "Studio address",
+      "default": "El Khamael Compound, Sheikh Zayed, Phase 3 A, Building 329, Third Floor, Apartment 35"
+    },
+    {
+      "type": "text",
+      "id": "response_note",
+      "label": "Response note",
+      "default": "We will reply by email as soon as we can."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Ziad contact page"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,141 @@
+{{ 'ziad-pages.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign ct_eyebrow = eyebrow | default: 'Contact'
+  assign ct_heading = heading | default: 'We are here to help.'
+  assign ct_intro = intro | default: 'Questions about a piece, sizing, an order or a return? Send us a note and our team will get back to you.'
+  assign ct_phone = phone | default: '01000793336'
+  assign ct_phone_link = ct_phone | remove: ' ' | remove: '-'
+  assign ct_email = email | default: 'Okanosh.eg@gmail.com'
+  assign ct_address = address | default: 'El Khamael Compound, Sheikh Zayed, Phase 3 A, Building 329, Third Floor, Apartment 35'
+  assign ct_response_note = response_note | default: 'We will reply by email as soon as we can.'
+  assign ct_form_id = form_id | default: 'ZiadContactPageForm'
+-%}
+
+<section class="zpg zpg-contact" aria-labelledby="ZctHeading">
+  <div class="zpg__inner">
+    <div class="zpg-contact__grid">
+      <div class="zpg-contact__copy">
+        {%- if ct_eyebrow != blank -%}
+          <p class="zt-eyebrow">{{ ct_eyebrow | escape }}</p>
+        {%- endif -%}
+        <h1 class="zpg-contact__title" id="ZctHeading">{{ ct_heading | escape }}</h1>
+        {%- if ct_intro != blank -%}
+          <p class="zpg-contact__intro">{{ ct_intro | escape }}</p>
+        {%- endif -%}
+
+        <div class="zpg-contact__details">
+          {%- if ct_phone != blank -%}
+            <div class="zpg-contact__detail">
+              <span>Call / WhatsApp</span>
+              <p><a href="tel:{{ ct_phone_link | escape }}">{{ ct_phone | escape }}</a></p>
+            </div>
+          {%- endif -%}
+          {%- if ct_email != blank -%}
+            <div class="zpg-contact__detail">
+              <span>Email</span>
+              <p><a href="mailto:{{ ct_email | escape }}">{{ ct_email | escape }}</a></p>
+            </div>
+          {%- endif -%}
+          {%- if ct_address != blank -%}
+            <div class="zpg-contact__detail">
+              <span>Studio</span>
+              <p>{{ ct_address | escape }}</p>
+            </div>
+          {%- endif -%}
+          {%- if ct_response_note != blank -%}
+            <div class="zpg-contact__detail">
+              <span>Response</span>
+              <p>{{ ct_response_note | escape }}</p>
+            </div>
+          {%- endif -%}
+        </div>
+      </div>
+
+      <div class="zpg-contact__form-wrap">
+        <div class="zpg-contact__form-head">
+          <p class="zt-eyebrow">Send a message</p>
+          <h2>What can we help with?</h2>
+        </div>
+
+        {%- form 'contact', id: ct_form_id, class: 'zpg-contact__form' -%}
+          {%- if form.posted_successfully? -%}
+            <div class="zpg-contact__status" tabindex="-1" autofocus>
+              <p class="zt-eyebrow">Message received</p>
+              <h3>Thank you for reaching out.</h3>
+              <p>Our team will reply using the email or phone number you provided.</p>
+            </div>
+          {%- else -%}
+            {%- if form.errors -%}
+              <div class="zpg-contact__errors" role="alert" tabindex="-1">
+                <h3>Please check the highlighted information.</h3>
+                {{ form.errors | default_errors }}
+              </div>
+            {%- endif -%}
+
+            <div class="zpg-contact__fields">
+              <div class="field">
+                <input
+                  class="field__input"
+                  type="text"
+                  id="{{ ct_form_id }}-name"
+                  name="contact[Name]"
+                  value="{% if form.name %}{{ form.name | escape }}{% elsif customer %}{{ customer.name | escape }}{% endif %}"
+                  autocomplete="name"
+                  required
+                  placeholder="Full name"
+                >
+                <label class="field__label" for="{{ ct_form_id }}-name">Full name *</label>
+              </div>
+              <div class="field">
+                <input
+                  class="field__input"
+                  type="email"
+                  id="{{ ct_form_id }}-email"
+                  name="contact[email]"
+                  value="{% if form.email %}{{ form.email | escape }}{% elsif customer %}{{ customer.email | escape }}{% endif %}"
+                  autocomplete="email"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  required
+                  placeholder="Email"
+                  {% if form.errors contains 'email' %}aria-invalid="true"{% endif %}
+                >
+                <label class="field__label" for="{{ ct_form_id }}-email">Email *</label>
+              </div>
+            </div>
+
+            <div class="field">
+              <input
+                class="field__input"
+                type="tel"
+                id="{{ ct_form_id }}-phone"
+                name="contact[Phone]"
+                value="{% if form.phone %}{{ form.phone | escape }}{% elsif customer %}{{ customer.phone | escape }}{% endif %}"
+                autocomplete="tel"
+                placeholder="Phone number"
+              >
+              <label class="field__label" for="{{ ct_form_id }}-phone">Phone number</label>
+            </div>
+
+            <div class="field zpg-contact__message">
+              <textarea
+                class="text-area field__input"
+                rows="6"
+                id="{{ ct_form_id }}-body"
+                name="contact[Message]"
+                required
+                placeholder="How can we help?"
+              >{{ form.body }}</textarea>
+              <label class="field__label" for="{{ ct_form_id }}-body">Message *</label>
+            </div>
+
+            <button type="submit" class="zpg-btn zpg-btn--ink zpg-contact__submit">
+              Send message <span aria-hidden="true">→</span>
+            </button>
+          {%- endif -%}
+        {%- endform -%}
+      </div>
+    </div>
+  </div>
+</section>

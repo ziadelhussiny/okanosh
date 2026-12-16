@@ -1,0 +1,231 @@
+{{ 'ziad-pages.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign lb_eyebrow = eyebrow | default: 'FW 27 · Lookbook'
+  assign lb_heading = heading | default: 'Worn,'
+  assign lb_heading_accent = heading_accent | default: 'your way.'
+  assign lb_intro = intro | default: 'Layered knits, soft tailoring and easy sets — styled for Cairo days and cool evenings. Explore every look from the FW27 edit, then shop the pieces that make it yours.'
+  assign lb_cta_label = cta_label | default: 'Shop the FW27 edit'
+  assign lb_secondary_label = secondary_label | default: 'Open the fit guide'
+  assign lb_collection = collection
+
+  if lb_collection == blank
+    assign lb_collection = collections['fw-27']
+  endif
+  if lb_collection == blank
+    assign lb_collection = collections['all']
+  endif
+
+  assign lb_cta_url = cta_url
+  if lb_cta_url == blank
+    if lb_collection != blank
+      assign lb_cta_url = lb_collection.url
+    else
+      assign lb_cta_url = routes.all_products_collection_url
+    endif
+  endif
+
+  assign lb_secondary_url = secondary_url | default: '/pages/fit-guide'
+
+  assign lb_hero_image = hero_image
+  if lb_hero_image == blank and lb_collection != blank
+    assign lb_hero_image = lb_collection.featured_image
+  endif
+  if lb_hero_image == blank and lb_collection != blank
+    assign lb_hero_image = lb_collection.products.first.featured_image
+  endif
+
+  assign lb_products = lb_collection.products
+  assign lb_feature = lb_products.first
+-%}
+
+<section class="zpg zpg-lookbook" aria-labelledby="ZlbHeading">
+  <header class="zlb-hero">
+    <div class="zpg__inner">
+      <div class="zlb-hero__grid">
+        <div class="zlb-hero__copy">
+          {%- if lb_eyebrow != blank -%}
+            <p class="zt-eyebrow">{{ lb_eyebrow | escape }}</p>
+          {%- endif -%}
+          <h1 class="zlb-hero__title" id="ZlbHeading">
+            {{ lb_heading | escape }}
+            {%- if lb_heading_accent != blank %} <em>{{ lb_heading_accent | escape }}</em>{% endif -%}
+          </h1>
+          {%- if lb_intro != blank -%}
+            <p class="zlb-hero__text">{{ lb_intro | escape }}</p>
+          {%- endif -%}
+          <div class="zlb-hero__actions">
+            {%- if lb_cta_label != blank and lb_cta_url != blank -%}
+              <a class="zpg-btn zpg-btn--ink" href="{{ lb_cta_url }}">{{ lb_cta_label | escape }} <span aria-hidden="true">→</span></a>
+            {%- endif -%}
+            {%- if lb_secondary_label != blank and lb_secondary_url != blank -%}
+              <a class="zpg-btn zpg-btn--ghost" href="{{ lb_secondary_url }}">{{ lb_secondary_label | escape }}</a>
+            {%- endif -%}
+          </div>
+          <div class="zlb-hero__meta" aria-label="Edit details">
+            <span><b>{{ lb_products.size | default: 0 }}</b>Pieces in the edit</span>
+            <span><b>FW27</b>Fall / Winter</span>
+            <span><b>Cairo</b>Styled for here</span>
+          </div>
+        </div>
+
+        <div class="zlb-hero__media">
+          {%- if lb_hero_image != blank -%}
+            {{
+              lb_hero_image
+              | image_url: width: 1800
+              | image_tag:
+                loading: 'eager',
+                fetchpriority: 'high',
+                widths: '480, 720, 960, 1200, 1500, 1800',
+                sizes: '(min-width: 990px) 50vw, 100vw',
+                alt: lb_hero_image.alt | default: 'Okanosh FW27 lookbook'
+            }}
+          {%- else -%}
+            {{ 'product-1' | placeholder_svg_tag: 'zlb-placeholder' }}
+          {%- endif -%}
+          <div class="zlb-hero__stamp" aria-hidden="true">
+            <span>OKANOSH</span>
+            <span>Lookbook · FW27</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="zlb-looks" aria-labelledby="ZlbLooksHeading">
+    <div class="zpg__inner">
+      <div class="zlb-head">
+        <div>
+          <p class="zt-eyebrow">The edit</p>
+          <h2 id="ZlbLooksHeading">Styled, piece by piece.</h2>
+        </div>
+        <p>Every look is built from the FW27 collection — layer the knits, soften the tailoring and make each piece your own.</p>
+      </div>
+
+      {%- if lb_feature != blank -%}
+        <article class="zlb-feature" aria-labelledby="ZlbFeatureTitle">
+          <a class="zlb-feature__media" href="{{ lb_feature.url }}" aria-label="Shop {{ lb_feature.title | escape }}">
+            {%- if lb_feature.featured_image != blank -%}
+              {{
+                lb_feature.featured_image
+                | image_url: width: 1500
+                | image_tag:
+                  loading: 'lazy',
+                  widths: '480, 720, 960, 1200, 1500',
+                  sizes: '(min-width: 990px) 56vw, 100vw',
+                  alt: lb_feature.featured_image.alt | default: lb_feature.title | escape
+              }}
+            {%- else -%}
+              {{ 'product-1' | placeholder_svg_tag: 'zlb-placeholder' }}
+            {%- endif -%}
+            <span class="zlb-feature__number" aria-hidden="true">01</span>
+          </a>
+          <div class="zlb-feature__copy">
+            <p class="zlb-look-no">Look 01 · Feature piece</p>
+            <h3 class="zlb-feature__title" id="ZlbFeatureTitle">{{ lb_feature.title | escape }}</h3>
+            {%- if lb_feature.description != blank -%}
+              <p class="zlb-feature__desc">{{ lb_feature.description | strip_html | truncatewords: 30 }}</p>
+            {%- else -%}
+              <p class="zlb-feature__desc">A defining piece from the FW27 edit — designed for easy layering and styled for Cairo days and cool evenings.</p>
+            {%- endif -%}
+            <div class="zlb-feature__price">
+              {%- if lb_feature.compare_at_price_max > lb_feature.price -%}
+                <s>{{ lb_feature.compare_at_price_max | money }}</s>
+              {%- endif -%}
+              <strong>{{ lb_feature.price | money }}</strong>
+            </div>
+            <div class="zlb-feature__actions">
+              <a class="zpg-btn zpg-btn--ink" href="{{ lb_feature.url }}">Shop this piece <span aria-hidden="true">→</span></a>
+              {%- if lb_collection != blank -%}
+                <a class="zlb-text-link" href="{{ lb_collection.url }}">View all FW27 pieces <span aria-hidden="true">→</span></a>
+              {%- endif -%}
+            </div>
+            <dl class="zlb-feature__facts">
+              <div><dt>Season</dt><dd>FW27</dd></div>
+              <div><dt>Fit</dt><dd>Easy layering</dd></div>
+              <div><dt>Style</dt><dd>{{ lb_feature.type | default: 'The edit' | escape }}</dd></div>
+            </dl>
+          </div>
+        </article>
+      {%- elsif request.design_mode -%}
+        <p class="zlb-empty">Choose a collection in the theme editor to build the lookbook from real products.</p>
+      {%- endif -%}
+
+      {%- if lb_collection != blank and lb_products.size > 1 -%}
+        <div class="zlb-grid">
+          {%- for lb_product in lb_products limit: 7 offset: 1 -%}
+            <article class="zlb-card">
+              <a class="zlb-card__link" href="{{ lb_product.url }}">
+                <div class="zlb-card__media">
+                  {%- if lb_product.featured_image != blank -%}
+                    {{
+                      lb_product.featured_image
+                      | image_url: width: 1000
+                      | image_tag:
+                        class: 'zlb-main',
+                        loading: 'lazy',
+                        widths: '360, 540, 720, 1000',
+                        sizes: '(min-width: 990px) 30vw, (min-width: 750px) 46vw, 46vw',
+                        alt: lb_product.featured_image.alt | default: lb_product.title | escape
+                    }}
+                  {%- else -%}
+                    {{ 'product-1' | placeholder_svg_tag: 'zlb-placeholder' }}
+                  {%- endif -%}
+                  {%- if lb_product.images[1] != blank -%}
+                    {{
+                      lb_product.images[1]
+                      | image_url: width: 1000
+                      | image_tag:
+                        class: 'zlb-alt',
+                        loading: 'lazy',
+                        widths: '360, 540, 720, 1000',
+                        sizes: '(min-width: 990px) 30vw, (min-width: 750px) 46vw, 46vw',
+                        alt: lb_product.images[1].alt | default: lb_product.title | escape
+                    }}
+                  {%- endif -%}
+                  <span class="zlb-card__tag">
+                    {%- if lb_product.available == false -%}
+                      Sold out
+                    {%- elsif lb_product.compare_at_price_max > lb_product.price -%}
+                      Special price
+                    {%- else -%}
+                      FW27
+                    {%- endif -%}
+                  </span>
+                </div>
+                <div class="zlb-card__body">
+                  <p class="zlb-card__desc">{{ lb_product.type | default: 'The FW27 edit' | escape }}</p>
+                  <h3 class="zlb-card__title">{{ lb_product.title | escape }}</h3>
+                </div>
+              </a>
+              <div class="zlb-card__meta">
+                <span class="zlb-price">
+                  {%- if lb_product.compare_at_price_max > lb_product.price -%}
+                    <s>{{ lb_product.compare_at_price_max | money }}</s>
+                  {%- endif -%}
+                  {{ lb_product.price | money }}
+                </span>
+                <a class="zlb-card__view" href="{{ lb_product.url }}">View piece <span aria-hidden="true">↗</span></a>
+              </div>
+            </article>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      <div class="zlb-footer">
+        <div>
+          <p class="zt-eyebrow">Keep exploring</p>
+          <h2>Find your fit before you commit.</h2>
+          <p>Not sure how a piece will sit on you? Our fit guide walks through our cuts, body measurements and one-size knitwear.</p>
+        </div>
+        <div class="zlb-footer__actions">
+          <a class="zpg-btn zpg-btn--ink" href="{{ lb_secondary_url }}">Open the fit guide <span aria-hidden="true">→</span></a>
+          {%- if lb_collection != blank -%}
+            <a class="zpg-btn zpg-btn--ghost" href="{{ lb_collection.url }}">Shop the FW27 edit</a>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  </section>
+</section>

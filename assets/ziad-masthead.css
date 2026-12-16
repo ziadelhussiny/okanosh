@@ -37,6 +37,12 @@ body.zm-index-open {
   overflow: hidden;
 }
 
+/* Keep the header section above the announcement bar so the fixed overlay,
+   search modal and sticky controls are never painted underneath it. */
+.shopify-section-group-header-group.section-header {
+  z-index: 20;
+}
+
 ziad-masthead {
   display: block;
   position: relative;
@@ -348,26 +354,16 @@ ziad-masthead :focus-visible,
   vertical-align: middle;
 }
 
-.zm-action-btn .zm-wishlist-icon {
-  display: block;
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.15;
-}
-
+.zm-action-btn .zm-wishlist-icon,
 .zm-action-btn .zm-ui-icon {
   display: block;
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.35;
   stroke-linecap: round;
   stroke-linejoin: round;
+  stroke-width: 1.35;
 }
 
 .zm-actions .header__icon--cart {

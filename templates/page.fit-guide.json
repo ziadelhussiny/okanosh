@@ -1,0 +1,15 @@
+{
+  "sections": {
+    "main": {
+      "type": "ziad-fit-guide",
+      "settings": {
+        "eyebrow": "Fit guide",
+        "heading": "A better fit,",
+        "heading_accent": "every time.",
+        "intro": "Okanosh pieces are designed to be layered, lived in and styled your way. Use this guide to understand our cuts, take your measurements and choose with confidence.",
+        "email": "Okanosh.eg@gmail.com"
+      }
+    }
+  },
+  "order": ["main"]
+}

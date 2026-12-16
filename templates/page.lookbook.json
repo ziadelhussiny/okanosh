@@ -1,0 +1,17 @@
+{
+  "sections": {
+    "main": {
+      "type": "ziad-lookbook",
+      "settings": {
+        "eyebrow": "FW 27 · Lookbook",
+        "heading": "Worn,",
+        "heading_accent": "your way.",
+        "intro": "Layered knits, soft tailoring and easy sets — styled for Cairo days and cool evenings. Explore every look from the FW27 edit, then shop the pieces that make it yours.",
+        "collection": "fw-27",
+        "cta_label": "Shop the FW27 edit",
+        "secondary_label": "Open the fit guide"
+      }
+    }
+  },
+  "order": ["main"]
+}

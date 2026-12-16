@@ -1,0 +1,17 @@
+{
+  "sections": {
+    "main": {
+      "type": "ziad-contact-page",
+      "settings": {
+        "eyebrow": "Contact",
+        "heading": "We are here to help.",
+        "intro": "Questions about a piece, sizing, an order or a return? Send us a note and our team will get back to you.",
+        "phone": "01000793336",
+        "email": "Okanosh.eg@gmail.com",
+        "address": "El Khamael Compound, Sheikh Zayed, Phase 3 A, Building 329, Third Floor, Apartment 35",
+        "response_note": "We will reply by email as soon as we can."
+      }
+    }
+  },
+  "order": ["main"]
+}

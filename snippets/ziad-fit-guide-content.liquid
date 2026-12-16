@@ -1,0 +1,208 @@
+{{ 'ziad-pages.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign fg_eyebrow = eyebrow | default: 'Fit guide'
+  assign fg_heading = heading | default: 'A better fit,'
+  assign fg_heading_accent = heading_accent | default: 'every time.'
+  assign fg_intro = intro | default: 'Okanosh pieces are designed to be layered, lived in and styled your way. Use this guide to understand our cuts, take your measurements and choose with confidence.'
+  assign fg_contact_url = contact_url | default: '/pages/contact'
+  assign fg_whatsapp = whatsapp | default: 'https://wa.me/201000793336'
+  assign fg_email = email | default: 'Okanosh.eg@gmail.com'
+-%}
+
+<section class="zpg zpg-fit" aria-labelledby="ZfgHeading">
+  <header class="zfg-hero">
+    <div class="zpg__inner">
+      <div class="zfg-hero__grid">
+        <div class="zfg-hero__copy">
+          {%- if fg_eyebrow != blank -%}
+            <p class="zt-eyebrow">{{ fg_eyebrow | escape }}</p>
+          {%- endif -%}
+          <h1 class="zfg-title" id="ZfgHeading">
+            {{ fg_heading | escape }}
+            {%- if fg_heading_accent != blank %} <em>{{ fg_heading_accent | escape }}</em>{% endif -%}
+          </h1>
+          {%- if fg_intro != blank -%}
+            <p class="zfg-intro">{{ fg_intro | escape }}</p>
+          {%- endif -%}
+        </div>
+
+        <aside class="zfg-fact" aria-label="Fit help at a glance">
+          <p class="zfg-fact__label">Fit help at a glance</p>
+          <div class="zfg-fact__row">
+            <span class="zfg-fact__icon" aria-hidden="true">
+              <svg viewBox="0 0 22 22"><path d="M4 7.5h14M4 14.5h14M8.2 4.4v13.2M13.8 4.4v13.2"/></svg>
+            </span>
+            <div>
+              <strong>Start with your usual size</strong>
+              <span>Most pieces are cut to feel true to size with room to layer.</span>
+            </div>
+          </div>
+          <div class="zfg-fact__row">
+            <span class="zfg-fact__icon" aria-hidden="true">
+              <svg viewBox="0 0 22 22"><path d="M4.5 15.5c2.2-6.2 5-9.2 8.4-9.2 2 0 3.2 1.2 3.2 2.7 0 2.7-3.2 4.8-8.6 4.8"/><path d="M14.8 4.8 17 7l-2.2 2.2"/></svg>
+            </span>
+            <div>
+              <strong>Relaxed by design</strong>
+              <span>Our silhouettes drape easily — size down for a closer fit.</span>
+            </div>
+          </div>
+          <div class="zfg-fact__row">
+            <span class="zfg-fact__icon" aria-hidden="true">
+              <svg viewBox="0 0 22 22"><path d="M11 18.4S4.2 14.3 4.2 9.6A3.8 3.8 0 0 1 11 6.9a3.8 3.8 0 0 1 6.8 2.7c0 4.7-6.8 8.8-6.8 8.8Z"/></svg>
+            </span>
+            <div>
+              <strong>We're here to help</strong>
+              <span>Send us the piece and your usual size for a personal recommendation.</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </header>
+
+  <section class="zfg-section" aria-labelledby="ZfgFitsHeading">
+    <div class="zpg__inner">
+      <div class="zfg-section__head">
+        <div>
+          <p class="zt-eyebrow">01 · The fits</p>
+          <h2 id="ZfgFitsHeading">How our pieces are cut.</h2>
+        </div>
+        <p>From fluid layers to gentle stretch, every piece has a clear fit note on its product page. Here is what those notes mean.</p>
+      </div>
+
+      <div class="zfg-fits">
+        <article class="zfg-fit-card">
+          <span class="zfg-fit-card__tag">Relaxed</span>
+          <h3>Easy and fluid</h3>
+          <p>Roomy through the body with an easy drape. Designed to sit away from the body and layer over everything.</p>
+          <ul>
+            <li>Take your usual size for the intended drape</li>
+            <li>Size down for a closer, cleaner line</li>
+          </ul>
+        </article>
+        <article class="zfg-fit-card">
+          <span class="zfg-fit-card__tag">Sculpted</span>
+          <h3>Contoured, never tight</h3>
+          <p>Follows the body gently and recovers well. Great for knits and pieces with a little stretch built in.</p>
+          <ul>
+            <li>True to size for a close, comfortable fit</li>
+            <li>Between sizes? Take the larger size for more ease</li>
+          </ul>
+        </article>
+        <article class="zfg-fit-card zfg-fit-card--accent">
+          <span class="zfg-fit-card__tag">One size</span>
+          <h3>Made to adapt</h3>
+          <p>Selected FW27 knits are cut as one size with considered stretch, shaped to flatter across our usual size range.</p>
+          <ul>
+            <li>Check the product page for the one-size fit note</li>
+            <li>Ask us for exact garment measurements anytime</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="zfg-section" aria-labelledby="ZfgMeasureHeading">
+    <div class="zpg__inner">
+      <div class="zfg-section__head">
+        <div>
+          <p class="zt-eyebrow">02 · Your measurements</p>
+          <h2 id="ZfgMeasureHeading">Measure once, shop well.</h2>
+        </div>
+        <p>Use a soft tape over light clothing and keep it level to the floor. If you are between two sizes, use your fit preference to choose.</p>
+      </div>
+
+      <div class="zfg-measure">
+        <div class="zfg-table-wrap">
+          <table class="zfg-table">
+            <caption class="visually-hidden">General body measurements in centimetres</caption>
+            <thead>
+              <tr>
+                <th scope="col">Size</th>
+                <th scope="col">Bust (cm)</th>
+                <th scope="col">Waist (cm)</th>
+                <th scope="col">Hip (cm)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">S</th>
+                <td>84–88</td>
+                <td>66–70</td>
+                <td>90–94</td>
+              </tr>
+              <tr>
+                <th scope="row">M</th>
+                <td>88–92</td>
+                <td>70–74</td>
+                <td>94–98</td>
+              </tr>
+              <tr>
+                <th scope="row">L</th>
+                <td>92–96</td>
+                <td>74–78</td>
+                <td>98–102</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="zfg-note">General body guide, not a garment specification. Each piece has its own cut and stretch — message us for exact measurements before ordering.</p>
+        </div>
+
+        <ol class="zfg-steps">
+          <li>
+            <span class="zfg-steps__n" aria-hidden="true">01</span>
+            <div>
+              <strong>Bust</strong>
+              <p>Measure around the fullest part of your bust, keeping the tape straight across your back.</p>
+            </div>
+          </li>
+          <li>
+            <span class="zfg-steps__n" aria-hidden="true">02</span>
+            <div>
+              <strong>Waist</strong>
+              <p>Measure around your natural waistline — the narrowest part of your torso, just above your belly button.</p>
+            </div>
+          </li>
+          <li>
+            <span class="zfg-steps__n" aria-hidden="true">03</span>
+            <div>
+              <strong>Hips</strong>
+              <p>Stand with feet together and measure around the widest part of your hips and seat.</p>
+            </div>
+          </li>
+          <li>
+            <span class="zfg-steps__n" aria-hidden="true">04</span>
+            <div>
+              <strong>Compare</strong>
+              <p>Check the product page fit note. For a closer fit, choose the smaller size; for more drape, choose the larger.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="zfg-callout">
+        <span class="zfg-callout__mark" aria-hidden="true">i</span>
+        <div>
+          <strong>What about one-size knitwear?</strong>
+          <p>When a style is listed as one size, it is designed to adapt across our usual S–L fit with stretch. The product page will note this so you know exactly what to expect.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="zpg__inner">
+    <div class="zfg-help">
+      <div>
+        <p class="zt-eyebrow">Still unsure?</p>
+        <h2>We'll help you choose.</h2>
+        <p>Send us the piece you are considering and your usual size — we will reply with a personal fit recommendation.</p>
+      </div>
+      <div class="zfg-help__actions">
+        <a class="zpg-btn zpg-btn--ink" href="{{ fg_whatsapp }}" target="_blank" rel="noopener">WhatsApp us <span aria-hidden="true">↗</span></a>
+        <a class="zpg-btn zpg-btn--ghost" href="mailto:{{ fg_email }}">Email customer care</a>
+        <a class="zfg-help__link" href="{{ fg_contact_url }}">Or use the contact page <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </div>
+</section>

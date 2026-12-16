@@ -1,23 +1,50 @@
-<style type="text/css">
-  .template-404 .title + * {
-    margin-top: 1rem;
-  }
+{%- liquid
+  assign ziad_404_handle = request.path | downcase | split: '/pages/' | last | split: '/' | first
+  assign ziad_404_route = ''
 
-  @media screen and (min-width: 750px) {
-    .template-404 .title + * {
-      margin-top: 2rem;
-    }
-  }
-</style>
+  case ziad_404_handle
+    when 'lookbook'
+      assign ziad_404_route = 'lookbook'
+    when 'fit-guide'
+      assign ziad_404_route = 'fit-guide'
+    when 'contact-us', 'contact'
+      assign ziad_404_route = 'contact'
+    when 'return-exchange-form', 'return-exchange'
+      assign ziad_404_route = 'return'
+  endcase
+-%}
 
-<div class="template-404 page-width page-margin center">
-  <p>
-    {{ 'templates.404.subtext' | t }}
-  </p>
-  <h1 class="title">
-    {{ 'templates.404.title' | t }}
-  </h1>
-  <a href="{{ routes.all_products_collection_url }}" class="button">
-    {{ 'general.continue_shopping' | t }}
-  </a>
-</div>
+{%- case ziad_404_route -%}
+  {%- when 'lookbook' -%}
+    {%- render 'ziad-lookbook-content' -%}
+  {%- when 'fit-guide' -%}
+    {%- render 'ziad-fit-guide-content' -%}
+  {%- when 'contact' -%}
+    {%- render 'ziad-contact-content', form_id: 'ZiadContactPageForm-Fallback' -%}
+  {%- when 'return' -%}
+    {%- render 'ziad-return-route-content' -%}
+  {%- else -%}
+    <style type="text/css">
+      .template-404 .title + * {
+        margin-top: 1rem;
+      }
+
+      @media screen and (min-width: 750px) {
+        .template-404 .title + * {
+          margin-top: 2rem;
+        }
+      }
+    </style>
+
+    <div class="template-404 page-width page-margin center">
+      <p>
+        {{ 'templates.404.subtext' | t }}
+      </p>
+      <h1 class="title">
+        {{ 'templates.404.title' | t }}
+      </h1>
+      <a href="{{ routes.all_products_collection_url }}" class="button">
+        {{ 'general.continue_shopping' | t }}
+      </a>
+    </div>
+{%- endcase -%}
