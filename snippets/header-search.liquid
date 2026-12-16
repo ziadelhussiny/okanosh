@@ -2,29 +2,39 @@
   Renders the search modal used by the header section.
 
   @param {string} input_id - A unique ID for the search input and its associated label.
+  @param {string} [label] - Optional visible label for the masthead search pill.
 
   @example
-  {% render 'header-search', input_id: 'Search-In-Modal' %}
+  {% render 'header-search', input_id: 'Search-In-Modal', label: 'Search pieces' %}
 {% enddoc %}
+
+{%- liquid
+  assign pill_label = label
+  if pill_label == blank
+    assign pill_label = 'general.search.search' | t
+  endif
+-%}
 
 <details-modal class="header__search">
   <details>
     <summary
-      class="header__icon header__icon--search header__icon--summary link focus-inset modal__toggle"
+      class="header__icon header__icon--search header__icon--summary link focus-inset modal__toggle zm-search-pill"
       aria-haspopup="dialog"
-      aria-label="{{ 'general.search.search' | t }}"
+      aria-label="{{ pill_label | escape }}"
     >
-      <span>
-        <span class="svg-wrapper">
+      <span class="zm-search-pill__inner">
+        <span class="svg-wrapper zm-search-pill__icon">
           {{- 'icon-search.svg' | inline_asset_content -}}
         </span>
-        <span class="svg-wrapper header__icon-close">
+        <span class="zm-search-pill__label">{{ pill_label | escape }}</span>
+        <kbd class="zm-search-pill__kbd" aria-hidden="true">/</kbd>
+        <span class="svg-wrapper header__icon-close zm-search-pill__close">
           {{- 'icon-close.svg' | inline_asset_content -}}
         </span>
       </span>
     </summary>
     <div
-      class="search-modal modal__content gradient"
+      class="search-modal modal__content gradient zm-search-modal"
       role="dialog"
       aria-modal="true"
       aria-label="{{ 'general.search.search' | t }}"

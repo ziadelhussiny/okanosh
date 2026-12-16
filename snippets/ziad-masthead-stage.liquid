@@ -1,0 +1,49 @@
+{% doc %}
+  Renders one full-bleed preview slide in the pieces index.
+
+  @param {string} key - Category key shared with the row and picks.
+  @param {string} no - Two-digit chapter number.
+  @param {string} total - Two-digit total chapter count.
+  @param {string} title - Collection title.
+  @param {string} count_label - Short product count label.
+  @param {string} description - Plain text description.
+  @param {image} image - Collection image.
+  @param {string} image_alt - Image alt text.
+  @param {string} url - Collection URL.
+  @param {string} cta_label - Button label.
+  @param {string} edition_short - Short edition label.
+  @param {boolean} active - Whether this slide is initially active.
+{% enddoc %}
+{%- liquid
+  assign stage_alt = image_alt | default: title
+-%}
+<div
+  class="zm-stage-slide{% if active %} is-on{% endif %}"
+  data-zm-slide="{{ key }}"
+  aria-hidden="{% if active %}false{% else %}true{% endif %}"
+  {% unless active %}inert{% endunless %}
+>
+  <div class="zm-stage-img">
+    {%- if image != blank -%}
+      {{ image | image_url: width: 1400 | image_tag: widths: '600, 900, 1200, 1400', sizes: '(min-width: 990px) 46vw, 100vw', loading: 'lazy', alt: stage_alt }}
+    {%- else -%}
+      {{ 'collection-apparel-2' | placeholder_svg_tag: 'zm-placeholder' }}
+    {%- endif -%}
+  </div>
+  <span class="zm-badge">
+    <b>{{ no }}</b> / {{ total }} <span class="zm-dot"></span> {{ title | escape }} — {{ edition_short | escape }}
+  </span>
+  <div class="zm-cap">
+    <div class="zm-cap-copy">
+      <span class="zm-micro">{{ count_label | escape }}</span>
+      <h3>{{ title | escape }}</h3>
+      {%- if description != blank -%}
+        <p>{{ description | escape }}</p>
+      {%- endif -%}
+    </div>
+    <a class="zm-btn" href="{{ url }}">
+      {{ cta_label | escape }}
+      <svg viewBox="0 0 14 10" aria-hidden="true"><path d="M1 5h11M8.5 1.5 12 5l-3.5 3.5"/></svg>
+    </a>
+  </div>
+</div>

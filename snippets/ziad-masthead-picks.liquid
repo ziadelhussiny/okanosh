@@ -1,0 +1,48 @@
+{% doc %}
+  Renders the two-product picks strip for one category in the pieces index.
+
+  @param {string} key - Category key shared with the row and stage slide.
+  @param {collection} collection - Collection whose products are shown.
+  @param {string} title - Collection title used for the fallback link.
+  @param {string} url - Collection URL.
+  @param {string} cta_label - Fallback link label.
+  @param {boolean} active - Whether this group is initially active.
+{% enddoc %}
+<div
+  class="zm-picks{% if active %} is-on{% endif %}"
+  data-zm-picks="{{ key }}"
+  aria-hidden="{% if active %}false{% else %}true{% endif %}"
+  {% unless active %}hidden inert{% endunless %}
+>
+  {%- capture picks_markup -%}
+    {%- if collection != blank -%}
+      {%- for product in collection.products limit: 2 -%}
+        {%- liquid
+          assign pick_alt = product.featured_image.alt | default: product.title
+        -%}
+        <a class="zm-pick" href="{{ product.url }}">
+          {%- if product.featured_image != blank -%}
+            {{ product.featured_image | image_url: width: 160 | image_tag: class: 'zm-pick-img', widths: '84, 126, 160', sizes: '42px', loading: 'lazy', alt: pick_alt }}
+          {%- else -%}
+            {{ 'product-apparel-2' | placeholder_svg_tag: 'zm-pick-img zm-placeholder' }}
+          {%- endif -%}
+          <span class="zm-pick-meta">
+            <span class="zm-pick-nm">{{ product.title | escape }}</span>
+            <span class="zm-pick-pr">{{ product.price | money }}</span>
+          </span>
+        </a>
+      {%- endfor -%}
+    {%- endif -%}
+  {%- endcapture -%}
+  {%- assign picks_clean = picks_markup | strip -%}
+  {%- if picks_clean != blank -%}
+    {{ picks_markup }}
+  {%- else -%}
+    <a class="zm-pick zm-pick--fallback" href="{{ url }}">
+      <span class="zm-pick-meta">
+        <span class="zm-pick-nm">{{ title | escape }} edit</span>
+        <span class="zm-pick-pr">{{ cta_label | escape }} →</span>
+      </span>
+    </a>
+  {%- endif -%}
+</div>

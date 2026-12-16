@@ -1,80 +1,15 @@
-<link rel="stylesheet" href="{{ 'component-list-menu.css' | asset_url }}" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="{{ 'component-search.css' | asset_url }}" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="{{ 'component-menu-drawer.css' | asset_url }}" media="print" onload="this.media='all'">
 <link
   rel="stylesheet"
   href="{{ 'component-cart-notification.css' | asset_url }}"
   media="print"
   onload="this.media='all'"
 >
-
 {%- if settings.predictive_search_enabled -%}
   <link rel="stylesheet" href="{{ 'component-price.css' | asset_url }}" media="print" onload="this.media='all'">
 {%- endif -%}
 
-{%- if section.settings.menu_type_desktop == 'mega' -%}
-  <link rel="stylesheet" href="{{ 'component-mega-menu.css' | asset_url }}" media="print" onload="this.media='all'">
-{%- endif -%}
-
 <style>
-  header-drawer {
-    justify-self: start;
-    margin-left: -1.2rem;
-  }
-
-  {%- if section.settings.sticky_header_type == 'reduce-logo-size' -%}
-    .scrolled-past-header .header__heading-logo-wrapper {
-      width: 75%;
-    }
-  {%- endif -%}
-
-  {%- if section.settings.menu_type_desktop != "drawer" -%}
-    @media screen and (min-width: 990px) {
-      header-drawer {
-        display: none;
-      }
-    }
-  {%- endif -%}
-
-  .menu-drawer-container {
-    display: flex;
-  }
-
-  .list-menu {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-
-  .list-menu--inline {
-    display: inline-flex;
-    flex-wrap: wrap;
-  }
-
-  summary.list-menu__item {
-    padding-right: 2.7rem;
-  }
-
-  .list-menu__item {
-    display: flex;
-    align-items: center;
-    line-height: calc(1 + 0.3 / var(--font-body-scale));
-  }
-
-  .list-menu__item--link {
-    text-decoration: none;
-    padding-bottom: 1rem;
-    padding-top: 1rem;
-    line-height: calc(1 + 0.8 / var(--font-body-scale));
-  }
-
-  @media screen and (min-width: 750px) {
-    .list-menu__item--link {
-      padding-bottom: 0.5rem;
-      padding-top: 0.5rem;
-    }
-  }
-
   shopify-account.header__icon {
     --shopify-account-font-heading: var(--font-heading-family);
     --shopify-account-font-heading-weight: var(--font-heading-weight);
@@ -101,10 +36,6 @@
 </style>
 
 {%- style -%}
-  .header {
-    padding: {{ section.settings.padding_top | times: 0.5 | round: 0 }}px 3rem {{ section.settings.padding_bottom | times: 0.5 | round: 0 }}px 3rem;
-  }
-
   .section-header {
     position: sticky; /* This is for fixing a Safari z-index issue. PR #2147 */
     margin-bottom: {{ section.settings.margin_bottom | times: 0.75 | round: 0 }}px;
@@ -115,215 +46,383 @@
       margin-bottom: {{ section.settings.margin_bottom }}px;
     }
   }
-
-  @media screen and (min-width: 990px) {
-    .header {
-      padding-top: {{ section.settings.padding_top }}px;
-      padding-bottom: {{ section.settings.padding_bottom }}px;
-    }
-  }
 {%- endstyle -%}
 
 <script src="{{ 'cart-notification.js' | asset_url }}" defer="defer"></script>
 
 {%- liquid
+  assign has_app_block = false
   for block in section.blocks
     if block.type == '@app'
       assign has_app_block = true
     endif
   endfor
--%}
 
-{% liquid
   assign header_tag = 'div'
-
   if section.settings.sticky_header_type != 'none'
     assign header_tag = 'sticky-header'
   endif
-%}
+
+  assign social_links = false
+  if settings.social_twitter_link != blank or settings.social_facebook_link != blank or settings.social_pinterest_link != blank or settings.social_instagram_link != blank or settings.social_youtube_link != blank or settings.social_vimeo_link != blank or settings.social_tiktok_link != blank or settings.social_tumblr_link != blank or settings.social_snapchat_link != blank
+    assign social_links = true
+  endif
+
+  assign country_selector = false
+  if section.settings.enable_country_selector and localization.available_countries.size > 1
+    assign country_selector = true
+  endif
+
+  assign language_selector = false
+  if section.settings.enable_language_selector and localization.available_languages.size > 1
+    assign language_selector = true
+  endif
+
+  assign menu = section.settings.menu
+  assign tagline = section.settings.tagline | default: 'Worn, your way'
+  assign edition_label = section.settings.edition_label | default: 'Fall / Winter 2027'
+  assign locale_label = section.settings.locale_label | default: 'Cairo · Egypt'
+  assign search_label = section.settings.search_label | default: 'Search pieces'
+  assign side1_label = section.settings.side_link_1_label | default: 'Lookbook'
+  assign side1_url = section.settings.side_link_1_url
+  assign side2_label = section.settings.side_link_2_label | default: 'Fit guide'
+  assign side2_url = section.settings.side_link_2_url | default: '/pages/fit-guide'
+  assign logo_alt = settings.logo.alt | default: shop.name | escape
+
+  assign menu_pieces_handle = ''
+  if menu != blank and menu.links.size > 0
+    for link in menu.links
+      assign link_title_down = link.title | downcase
+      if link.links != blank
+        if link_title_down contains 'shop' or link_title_down contains 'piece'
+          if menu_pieces_handle == blank
+            assign link_key = link.handle | default: link.title
+            assign menu_pieces_handle = link_key
+          endif
+        endif
+      endif
+    endfor
+  endif
+-%}
+
+{%- capture zm_nav_links -%}
+  {%- if menu != blank and menu.links.size > 0 -%}
+    {%- for link in menu.links -%}
+      {%- liquid
+        assign link_title_down = link.title | downcase
+        assign link_no = forloop.index | prepend: '0' | slice: -2, 2
+        assign trigger = ''
+        if link_title_down contains 'collection'
+          assign trigger = 'collections'
+        elsif link_title_down contains 'lookbook'
+          assign trigger = 'lookbook'
+        elsif link_title_down contains 'shop' or link_title_down contains 'piece'
+          assign trigger = 'pieces'
+        elsif link.links != blank
+          assign link_key = link.handle | default: link.title
+          if link_key == menu_pieces_handle
+            assign trigger = 'pieces'
+          endif
+        endif
+
+        assign link_classes = 'zm-nav-link'
+        if link_title_down contains 'sale'
+          assign link_classes = link_classes | append: ' is-sale'
+        endif
+        if link.current
+          assign link_classes = link_classes | append: ' is-current'
+        endif
+      -%}
+      {%- if trigger != blank -%}
+        <button
+          type="button"
+          class="{{ link_classes }}"
+          data-zm-open="{{ trigger }}"
+          aria-haspopup="dialog"
+          aria-controls="zm-index-{{ section.id }}"
+        >
+          <span class="zm-n">{{ link_no }}</span>{{ link.title | escape }}
+        </button>
+      {%- else -%}
+        <a class="{{ link_classes }}" href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>
+          <span class="zm-n">{{ link_no }}</span>{{ link.title | escape }}
+        </a>
+      {%- endif -%}
+    {%- endfor -%}
+  {%- else -%}
+    <button
+      type="button"
+      class="zm-nav-link"
+      data-zm-open="pieces"
+      aria-haspopup="dialog"
+      aria-controls="zm-index-{{ section.id }}"
+    >
+      <span class="zm-n">01</span>Shop
+    </button>
+    <button
+      type="button"
+      class="zm-nav-link"
+      data-zm-open="collections"
+      aria-haspopup="dialog"
+      aria-controls="zm-index-{{ section.id }}"
+    >
+      <span class="zm-n">02</span>Collections
+    </button>
+    <a class="zm-nav-link" href="{{ routes.all_products_collection_url }}">
+      <span class="zm-n">03</span>New Arrivals
+    </a>
+  {%- endif -%}
+{%- endcapture -%}
 
 <{{ header_tag }}
   {% if header_tag == 'sticky-header' %}
     data-sticky-type="{{ section.settings.sticky_header_type }}"
   {% endif %}
-  class="header-wrapper color-{{ section.settings.color_scheme }} gradient{% if section.settings.show_line_separator %} header-wrapper--border-bottom{% endif %}"
+  class="header-wrapper color-{{ section.settings.color_scheme }} gradient zm-header-wrapper{% if section.settings.show_line_separator %} header-wrapper--border-bottom zm-header-wrapper--border{% endif %}"
 >
-  {%- liquid
-    assign social_links = false
-    if settings.social_twitter_link != blank or settings.social_facebook_link != blank or settings.social_pinterest_link != blank or settings.social_instagram_link != blank or settings.social_youtube_link != blank or settings.social_vimeo_link != blank or settings.social_tiktok_link != blank or settings.social_tumblr_link != blank or settings.social_snapchat_link != blank
-      assign social_links = true
-    endif
+  <ziad-masthead class="zm-masthead-root" data-section-id="{{ section.id }}">
+    <header class="header zm-header header--has-menu">
+      <div class="zm-mast-row">
+        <div class="zm-mast-left">
+          <button
+            type="button"
+            class="zm-menu-toggle"
+            data-zm-open="pieces"
+            aria-label="{{ 'sections.header.menu' | t | escape }}"
+            aria-haspopup="dialog"
+            aria-controls="zm-index-{{ section.id }}"
+          >
+            <span class="svg-wrapper">{{ 'icon-hamburger.svg' | inline_asset_content }}</span>
+          </button>
 
-    assign country_selector = false
-    if section.settings.enable_country_selector and localization.available_countries.size > 1
-      assign country_selector = true
-    endif
-
-    assign language_selector = false
-    if section.settings.enable_language_selector and localization.available_languages.size > 1
-      assign language_selector = true
-    endif
-  -%}
-  <header class="header header--{{ section.settings.logo_position }} header--mobile-{{ section.settings.mobile_logo_position }} page-width{% if section.settings.menu_type_desktop == 'drawer' %} drawer-menu{% endif %}{% if section.settings.menu != blank %} header--has-menu{% endif %}{% if has_app_block %} header--has-app{% endif %}{% if social_links %} header--has-social{% endif %}{% if shop.customer_accounts_enabled %} header--has-account{% endif %}{% if country_selector or language_selector %} header--has-localizations{% endif %}">
-    {%- liquid
-      assign render_search_left = false
-      if section.settings.logo_position == 'top-center' or section.settings.menu == blank or shop.customer_accounts_enabled
-        assign render_search_left = true
-      endif
-
-      if section.settings.menu != blank
-        render 'header-drawer', show_country_selector: country_selector, show_language_selector: language_selector, show_social_links: social_links
-      endif
-
-      if render_search_left
-        render 'header-search', input_id: 'Search-In-Modal-1'
-      endif
-    -%}
-
-    {%- if section.settings.logo_position != 'middle-center' -%}
-      {%- if request.page_type == 'index' -%}
-        <h1 class="header__heading">
-      {%- endif -%}
-      <a href="{{ routes.root_url }}" class="header__heading-link link link--text focus-inset">
-        {%- if settings.logo != blank -%}
-          <div class="header__heading-logo-wrapper">
-            {%- assign logo_alt = settings.logo.alt | default: shop.name | escape -%}
-            {%- assign logo_height = settings.logo_width | divided_by: settings.logo.aspect_ratio -%}
-            {% capture sizes %}(max-width: {{ settings.logo_width | times: 2 }}px) 50vw, {{ settings.logo_width }}px{% endcapture %}
-            {% capture widths %}{{ settings.logo_width }}, {{ settings.logo_width | times: 1.5 | round }}, {{ settings.logo_width | times: 2 }}{% endcapture %}
-            {{
-              settings.logo
-              | image_url: width: 600
-              | image_tag:
-                class: 'header__heading-logo motion-reduce',
-                widths: widths,
-                height: logo_height,
-                width: settings.logo_width,
-                alt: logo_alt,
-                sizes: sizes,
-                preload: true
-            }}
-          </div>
-        {%- else -%}
-          <span class="h2">{{ shop.name }}</span>
-        {%- endif -%}
-      </a>
-      {%- if request.page_type == 'index' -%}
-        </h1>
-      {%- endif -%}
-    {%- endif -%}
-
-    {%- liquid
-      if section.settings.menu != blank
-        if section.settings.menu_type_desktop == 'dropdown'
-          render 'header-dropdown-menu'
-        elsif section.settings.menu_type_desktop != 'drawer'
-          render 'header-mega-menu'
-        endif
-      endif
-    %}
-
-    {%- if section.settings.logo_position == 'middle-center' -%}
-      {%- if request.page_type == 'index' -%}
-        <h1 class="header__heading">
-      {%- endif -%}
-      <a href="{{ routes.root_url }}" class="header__heading-link link link--text focus-inset">
-        {%- if settings.logo != blank -%}
-          <div class="header__heading-logo-wrapper">
-            {%- assign logo_alt = settings.logo.alt | default: shop.name | escape -%}
-            {%- assign logo_height = settings.logo_width | divided_by: settings.logo.aspect_ratio -%}
-            {% capture sizes %}(min-width: 750px) {{ settings.logo_width }}px, 50vw{% endcapture %}
-            {% capture widths %}{{ settings.logo_width }}, {{ settings.logo_width | times: 1.5 | round }}, {{ settings.logo_width | times: 2 }}{% endcapture %}
-            {{
-              settings.logo
-              | image_url: width: 600
-              | image_tag:
-                class: 'header__heading-logo',
-                widths: widths,
-                height: logo_height,
-                width: settings.logo_width,
-                alt: logo_alt,
-                sizes: sizes,
-                preload: true
-            }}
-          </div>
-        {%- else -%}
-          <span class="h2">{{ shop.name }}</span>
-        {%- endif -%}
-      </a>
-      {%- if request.page_type == 'index' -%}
-        </h1>
-      {%- endif -%}
-    {%- endif -%}
-
-    <div class="header__icons{% if section.settings.enable_country_selector or section.settings.enable_language_selector %} header__icons--localization header-localization{% endif %}">
-      <div class="desktop-localization-wrapper">
-        {%- if section.settings.enable_country_selector and localization.available_countries.size > 1 -%}
-          <localization-form class="small-hide medium-hide" data-prevent-hide>
-            {%- form 'localization', id: 'HeaderCountryForm', class: 'localization-form' -%}
-              <div>
-                <h2 class="visually-hidden" id="HeaderCountryLabel">{{ 'localization.country_label' | t }}</h2>
-                {%- render 'country-localization', localPosition: 'HeaderCountry' -%}
-              </div>
-            {%- endform -%}
-          </localization-form>
-        {% endif %}
-
-        {%- if section.settings.enable_language_selector and localization.available_languages.size > 1 -%}
-          <localization-form class="small-hide medium-hide" data-prevent-hide>
-            {%- form 'localization', id: 'HeaderLanguageForm', class: 'localization-form' -%}
-              <div>
-                <h2 class="visually-hidden" id="HeaderLanguageLabel">{{ 'localization.language_label' | t }}</h2>
-                {%- render 'language-localization', localPosition: 'HeaderLanguage' -%}
-              </div>
-            {%- endform -%}
-          </localization-form>
-        {%- endif -%}
-      </div>
-      {% render 'header-search', input_id: 'Search-In-Modal' %}
-
-      <button hidden type="button" class="header__icon header__icon--wishlist link focus-inset" data-ziad-wishlist-open aria-label="Open wishlist" aria-haspopup="dialog" aria-controls="ZiadWishlistDrawer">
-        <span class="svg-wrapper">
-          <svg class="icon" viewBox="2.5 3 19 19" aria-hidden="true"><path d="M12 20.5S4 16 4 9.8A4.8 4.8 0 0 1 12 6.2a4.8 4.8 0 0 1 8 3.6c0 6.2-8 10.7-8 10.7Z"/></svg>
-        </span>
-        <span class="zt-wishlist-count" data-ziad-wishlist-count hidden>0</span>
-      </button>
-
-      {%- if shop.customer_accounts_enabled -%}
-        <shopify-account
-          menu="{{ settings.customer_account_menu | default: 'customer-account-main-menu' }}"
-          class="header__icon header__icon--account link focus-inset"
-        >
-          <span slot="signed-out-avatar" class="svg-wrapper">{{ 'icon-account.svg' | inline_asset_content }}</span>
-          <span slot="signed-out-avatar" class="visually-hidden">{{ 'customer.log_in' | t }}</span>
-        </shopify-account>
-      {%- endif -%}
-
-      {%- for block in section.blocks -%}
-        {%- case block.type -%}
-          {%- when '@app' -%}
-            {% render block %}
-        {%- endcase -%}
-      {%- endfor -%}
-
-      <a href="{{ routes.cart_url }}" class="header__icon header__icon--cart link focus-inset" id="cart-icon-bubble">
-        {% if cart == empty %}
-          <span class="svg-wrapper">{{ 'icon-cart-empty.svg' | inline_asset_content }}</span>
-        {% else %}
-          <span class="svg-wrapper">{{ 'icon-cart.svg' | inline_asset_content }}</span>
-        {% endif %}
-        <span class="visually-hidden">{{ 'templates.cart.cart' | t }}</span>
-        {%- if cart != empty -%}
-          <div class="cart-count-bubble">
-            {%- if cart.item_count < 100 -%}
-              <span aria-hidden="true">{{ cart.item_count }}</span>
+          <div class="zm-side">
+            {%- if side1_label != blank -%}
+              {%- if side1_url != blank -%}
+                <a class="zm-side-link" href="{{ side1_url }}">{{ side1_label | escape }}</a>
+              {%- else -%}
+                <button
+                  type="button"
+                  class="zm-side-link"
+                  data-zm-open="lookbook"
+                  aria-haspopup="dialog"
+                  aria-controls="zm-index-{{ section.id }}"
+                >
+                  {{ side1_label | escape }}
+                </button>
+              {%- endif -%}
             {%- endif -%}
-            <span class="visually-hidden">{{ 'sections.header.cart_count' | t: count: cart.item_count }}</span>
+            {%- if side1_label != blank and side2_label != blank and side2_url != blank -%}
+              <span class="zm-side-sep" aria-hidden="true"></span>
+            {%- endif -%}
+            {%- if side2_label != blank and side2_url != blank -%}
+              <a class="zm-side-link" href="{{ side2_url }}">{{ side2_label | escape }}</a>
+            {%- endif -%}
           </div>
+        </div>
+
+        <div class="zm-lock">
+          {%- if request.page_type == 'index' -%}
+            <h1 class="zm-lock-title">
+          {%- else -%}
+            <div class="zm-lock-title">
+          {%- endif -%}
+            <a href="{{ routes.root_url }}" class="zm-logo" aria-label="{{ shop.name | escape }}">
+              {%- if settings.logo != blank -%}
+                {{
+                  settings.logo
+                  | image_url: width: 600
+                  | image_tag:
+                    class: 'zm-logo-img',
+                    widths: '200, 400, 600',
+                    sizes: '(min-width: 990px) 240px, 180px',
+                    alt: logo_alt,
+                    loading: 'eager'
+                }}
+              {%- else -%}
+                {{ shop.name | escape }}
+              {%- endif -%}
+            </a>
+          {%- if request.page_type == 'index' -%}
+            </h1>
+          {%- else -%}
+            </div>
+          {%- endif -%}
+          {%- if tagline != blank -%}
+            <span class="zm-tag">{{ tagline | escape }}</span>
+          {%- endif -%}
+        </div>
+
+        <div class="zm-actions header__icons">
+          {%- if country_selector or language_selector -%}
+            <div class="desktop-localization-wrapper zm-localization">
+              {%- if country_selector -%}
+                <localization-form class="small-hide medium-hide" data-prevent-hide>
+                  {%- form 'localization', id: 'HeaderCountryForm', class: 'localization-form' -%}
+                    <div>
+                      <h2 class="visually-hidden" id="HeaderCountryLabel">{{ 'localization.country_label' | t }}</h2>
+                      {%- render 'country-localization', localPosition: 'HeaderCountry' -%}
+                    </div>
+                  {%- endform -%}
+                </localization-form>
+              {%- endif -%}
+
+              {%- if language_selector -%}
+                <localization-form class="small-hide medium-hide" data-prevent-hide>
+                  {%- form 'localization', id: 'HeaderLanguageForm', class: 'localization-form' -%}
+                    <div>
+                      <h2 class="visually-hidden" id="HeaderLanguageLabel">{{ 'localization.language_label' | t }}</h2>
+                      {%- render 'language-localization', localPosition: 'HeaderLanguage' -%}
+                    </div>
+                  {%- endform -%}
+                </localization-form>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+
+          {% render 'header-search', input_id: 'Search-In-Modal', label: search_label %}
+
+          <button
+            type="button"
+            class="header__icon header__icon--wishlist zm-action-btn"
+            data-ziad-wishlist-open
+            aria-label="Open wishlist"
+            aria-haspopup="dialog"
+            aria-controls="ZiadWishlistDrawer"
+          >
+            <span class="svg-wrapper">
+              <svg class="zm-wishlist-icon" viewBox="2.5 3 19 19" aria-hidden="true">
+                <path d="M12 20.5S4 16 4 9.8A4.8 4.8 0 0 1 12 6.2a4.8 4.8 0 0 1 8 3.6c0 6.2-8 10.7-8 10.7Z"/>
+              </svg>
+            </span>
+            <span class="zt-wishlist-count zm-count" data-ziad-wishlist-count hidden>0</span>
+          </button>
+
+          {%- if shop.customer_accounts_enabled -%}
+            <shopify-account
+              menu="{{ settings.customer_account_menu | default: 'customer-account-main-menu' }}"
+              class="header__icon header__icon--account zm-action-btn zm-account"
+            >
+              <span slot="signed-out-avatar" class="svg-wrapper">{{ 'icon-account.svg' | inline_asset_content }}</span>
+              <span slot="signed-out-avatar" class="visually-hidden">{{ 'customer.log_in' | t }}</span>
+            </shopify-account>
+          {%- endif -%}
+
+          {%- for block in section.blocks -%}
+            {%- if block.type == '@app' -%}
+              {% render block %}
+            {%- endif -%}
+          {%- endfor -%}
+
+          <a
+            href="{{ routes.cart_url }}"
+            class="header__icon header__icon--cart zm-action-btn"
+            id="cart-icon-bubble"
+          >
+            {% if cart == empty %}
+              <span class="svg-wrapper">{{ 'icon-cart-empty.svg' | inline_asset_content }}</span>
+            {% else %}
+              <span class="svg-wrapper">{{ 'icon-cart.svg' | inline_asset_content }}</span>
+            {% endif %}
+            <span class="visually-hidden">{{ 'templates.cart.cart' | t }}</span>
+            {%- if cart != empty -%}
+              <div class="cart-count-bubble">
+                {%- if cart.item_count < 100 -%}
+                  <span aria-hidden="true">{{ cart.item_count }}</span>
+                {%- endif -%}
+                <span class="visually-hidden">{{ 'sections.header.cart_count' | t: count: cart.item_count }}</span>
+              </div>
+            {%- endif -%}
+          </a>
+        </div>
+      </div>
+
+      <nav class="zm-nav-row" aria-label="{{ 'sections.header.menu' | t | escape }}">
+        <span class="zm-nav-edge zm-nav-edge--left" aria-hidden="true">{{ edition_label | escape }}</span>
+        <div class="zm-nav-links">{{ zm_nav_links }}</div>
+        <span class="zm-nav-edge zm-nav-edge--right" aria-hidden="true">{{ locale_label | escape }}</span>
+      </nav>
+    </header>
+
+    <div class="zm-compact" data-zm-compact aria-hidden="true" inert>
+      <nav class="zm-compact-nav" aria-label="{{ 'sections.header.menu' | t | escape }}">
+        {{ zm_nav_links }}
+      </nav>
+
+      <a href="{{ routes.root_url }}" class="zm-compact-logo" aria-label="{{ shop.name | escape }}">
+        {%- if settings.logo != blank -%}
+          {{
+            settings.logo
+            | image_url: width: 400
+            | image_tag:
+              class: 'zm-logo-img',
+              widths: '160, 240, 320, 400',
+              sizes: '180px',
+              alt: logo_alt,
+              loading: 'eager'
+          }}
+        {%- else -%}
+          {{ shop.name | escape }}
         {%- endif -%}
       </a>
+
+      <div class="zm-compact-actions">
+        <button
+          type="button"
+          class="zm-action-btn"
+          data-zm-search-trigger
+          aria-label="{{ search_label | escape }}"
+          aria-haspopup="dialog"
+        >
+          <svg class="zm-ui-icon" viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="8.5" cy="8.5" r="5.8"/>
+            <path d="m13 13 4.2 4.2"/>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="zm-action-btn"
+          data-ziad-wishlist-open
+          aria-label="Open wishlist"
+          aria-haspopup="dialog"
+          aria-controls="ZiadWishlistDrawer"
+        >
+          <svg class="zm-ui-icon" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M10 17.2S2.8 13 2.8 7.1A4.1 4.1 0 0 1 10 4.6a4.1 4.1 0 0 1 7.2 2.5c0 5.9-7.2 10.1-7.2 10.1Z"/>
+          </svg>
+          <span class="zt-wishlist-count zm-count" data-ziad-wishlist-count hidden>0</span>
+        </button>
+
+        {%- if shop.customer_accounts_enabled -%}
+          <a href="{{ routes.account_url }}" class="zm-action-btn zm-compact-account" aria-label="Account">
+            <svg class="zm-ui-icon" viewBox="0 0 20 20" aria-hidden="true">
+              <circle cx="10" cy="6.3" r="3"/>
+              <path d="M3.8 17c.4-3.2 2.7-5 6.2-5s5.8 1.8 6.2 5"/>
+            </svg>
+          </a>
+        {%- endif -%}
+
+        <a
+          href="{{ routes.cart_url }}"
+          class="zm-action-btn"
+          data-zm-cart-trigger
+          aria-label="{{ 'templates.cart.cart' | t | escape }}"
+        >
+          <svg class="zm-ui-icon" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M4.2 6.8h11.6l-.8 9.1a1.5 1.5 0 0 1-1.5 1.4H6.5A1.5 1.5 0 0 1 5 15.9z"/>
+            <path d="M7.2 6.8V5.5a2.8 2.8 0 0 1 5.6 0v1.3"/>
+          </svg>
+          {%- if cart != empty -%}
+            <span class="zm-count" aria-hidden="true">
+              {%- if cart.item_count < 100 -%}{{ cart.item_count }}{%- else -%}99+{%- endif -%}
+            </span>
+          {%- endif -%}
+        </a>
+      </div>
     </div>
-  </header>
+
+    {% render 'ziad-masthead-overlay', section: section %}
+  </ziad-masthead>
 </{{ header_tag }}>
 
 {%- if settings.cart_type == 'notification' -%}
@@ -448,9 +547,7 @@
   }
 
   // The account `open` event is composed but does not bubble, so listen during capture.
-  // Anchor the dialog to the bottom of the account button itself. The header group can be
-  // much taller than the button's row (for example, a top-left logo pushes the menu to a
-  // second row), so anchoring to the section bottom drops the dialog too low.
+  // Anchor the dialog to the bottom of the account button itself.
   document.addEventListener(
     'open',
     (event) => {
@@ -509,7 +606,7 @@
 {
   "name": "t:sections.header.name",
   "class": "section-header",
-  "max_blocks": 3,
+  "max_blocks": 12,
   "settings": [
     {
       "type": "select",
@@ -532,7 +629,7 @@
           "label": "t:sections.header.settings.logo_position.options__4.label"
         }
       ],
-      "default": "middle-left",
+      "default": "middle-center",
       "label": "t:sections.header.settings.logo_position.label",
       "info": "t:sections.header.settings.logo_help.content"
     },
@@ -626,6 +723,152 @@
     },
     {
       "type": "header",
+      "content": "Masthead & index"
+    },
+    {
+      "type": "text",
+      "id": "tagline",
+      "default": "Worn, your way",
+      "label": "Logo tagline"
+    },
+    {
+      "type": "text",
+      "id": "edition_label",
+      "default": "Fall / Winter 2027",
+      "label": "Edition edge label"
+    },
+    {
+      "type": "text",
+      "id": "edition_short",
+      "default": "FW 27",
+      "label": "Short edition label"
+    },
+    {
+      "type": "text",
+      "id": "locale_label",
+      "default": "Cairo · Egypt",
+      "label": "Locale edge label"
+    },
+    {
+      "type": "text",
+      "id": "side_link_1_label",
+      "default": "Lookbook",
+      "label": "Left side link 1 label"
+    },
+    {
+      "type": "url",
+      "id": "side_link_1_url",
+      "label": "Left side link 1 URL",
+      "info": "Leave blank to open the Lookbook tab in the index."
+    },
+    {
+      "type": "text",
+      "id": "side_link_2_label",
+      "default": "Fit guide",
+      "label": "Left side link 2 label"
+    },
+    {
+      "type": "url",
+      "id": "side_link_2_url",
+      "default": "/pages/fit-guide",
+      "label": "Left side link 2 URL"
+    },
+    {
+      "type": "text",
+      "id": "search_label",
+      "default": "Search pieces",
+      "label": "Search pill label"
+    },
+    {
+      "type": "text",
+      "id": "index_label",
+      "default": "The wardrobe",
+      "label": "Index eyebrow label"
+    },
+    {
+      "type": "text",
+      "id": "index_pieces_label",
+      "default": "Pieces",
+      "label": "Pieces tab label"
+    },
+    {
+      "type": "text",
+      "id": "index_collections_label",
+      "default": "Collections",
+      "label": "Collections tab label"
+    },
+    {
+      "type": "text",
+      "id": "index_lookbook_label",
+      "default": "Lookbook",
+      "label": "Lookbook tab label"
+    },
+    {
+      "type": "text",
+      "id": "collections_heading",
+      "default": "Ways to wear the edit.",
+      "label": "Collections panel heading"
+    },
+    {
+      "type": "text",
+      "id": "lookbook_kicker",
+      "default": "The lookbook",
+      "label": "Lookbook eyebrow"
+    },
+    {
+      "type": "text",
+      "id": "lookbook_heading",
+      "default": "Worn, your way.",
+      "label": "Lookbook heading"
+    },
+    {
+      "type": "textarea",
+      "id": "lookbook_description",
+      "default": "Layered knits, soft tailoring and easy sets — styled for Cairo days and cool evenings.",
+      "label": "Lookbook description"
+    },
+    {
+      "type": "text",
+      "id": "lookbook_cta_label",
+      "default": "Open the lookbook",
+      "label": "Lookbook button label"
+    },
+    {
+      "type": "url",
+      "id": "lookbook_cta_url",
+      "label": "Lookbook button URL",
+      "info": "Leave blank to link to the first indexed collection."
+    },
+    {
+      "type": "image_picker",
+      "id": "lookbook_image_1",
+      "label": "Lookbook image 1"
+    },
+    {
+      "type": "text",
+      "id": "lookbook_caption_1",
+      "default": "Look 01 — The layer",
+      "label": "Lookbook image 1 caption"
+    },
+    {
+      "type": "image_picker",
+      "id": "lookbook_image_2",
+      "label": "Lookbook image 2"
+    },
+    {
+      "type": "text",
+      "id": "lookbook_caption_2",
+      "default": "Look 02 — The edit",
+      "label": "Lookbook image 2 caption"
+    },
+    {
+      "type": "text",
+      "id": "footer_note",
+      "default": "Complimentary shipping on orders over 3,000 L.E.",
+      "label": "Index footer note"
+    },
+    {
+      "type": "header",
       "content": "t:sections.header.settings.header__utilities.content"
     },
     {
@@ -688,6 +931,58 @@
   "blocks": [
     {
       "type": "@app"
+    },
+    {
+      "type": "index_collection",
+      "name": "Index collection",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title override"
+        },
+        {
+          "type": "text",
+          "id": "eyebrow",
+          "label": "Eyebrow override"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description override"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image override"
+        },
+        {
+          "type": "text",
+          "id": "count_label",
+          "label": "Count label override"
+        },
+        {
+          "type": "text",
+          "id": "cta_label",
+          "label": "Button label override"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link override"
+        },
+        {
+          "type": "checkbox",
+          "id": "highlight",
+          "default": false,
+          "label": "Highlight as sale"
+        }
+      ]
     }
   ]
 }

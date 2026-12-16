@@ -1,0 +1,854 @@
+{% doc %}
+  Renders the full-screen Concept D2 index takeover for the header section.
+  Categories are resolved from index_collection blocks, then the first eligible
+  menu parent's children, then the store's collections as a safe fallback.
+
+  @param {section} section - The header section.
+{% enddoc %}
+{%- liquid
+  assign index_blocks = section.blocks | where: 'type', 'index_collection'
+  assign menu = section.settings.menu
+
+  assign index_parent = ''
+  for link in menu.links
+    assign link_title_down = link.title | downcase
+    if link.links != blank
+      if link_title_down contains 'shop' or link_title_down contains 'piece'
+        if index_parent == blank
+          assign index_parent = link
+        endif
+      endif
+    endif
+  endfor
+
+  if index_parent == blank
+    for link in menu.links
+      assign link_title_down = link.title | downcase
+      if link.links != blank
+        if link_title_down != 'collections' and link_title_down != 'collection' and link_title_down != 'lookbook'
+          assign index_parent = link
+          break
+        endif
+      endif
+    endfor
+  endif
+
+  assign valid_block_total = 0
+  for block in index_blocks
+    if block.settings.collection != blank or block.settings.link != blank
+      assign valid_block_total = valid_block_total | plus: 1
+    endif
+  endfor
+
+  assign use_blocks = false
+  assign use_menu = false
+  assign use_collections = false
+  if valid_block_total > 0
+    assign use_blocks = true
+  elsif index_parent != blank
+    if index_parent.links.size > 0
+      assign use_menu = true
+    else
+      assign use_collections = true
+    endif
+  else
+    assign use_collections = true
+  endif
+
+  assign fallback_total = 0
+  if use_collections
+    for fallback_collection in collections
+      unless fallback_collection.handle == 'frontpage'
+        if fallback_total < 8
+          assign fallback_total = fallback_total | plus: 1
+        endif
+      endunless
+    endfor
+  endif
+
+  assign index_total = 0
+  if use_blocks
+    assign index_total = valid_block_total
+  elsif use_menu
+    assign index_total = index_parent.links.size
+  else
+    assign index_total = fallback_total
+  endif
+
+  assign index_total_display = index_total
+  if index_total < 10
+    assign index_total_display = index_total | prepend: '0'
+  endif
+
+  assign all_collection = collections.all
+  assign all_count = all_collection.all_products_count | default: 0
+
+  assign tagline = section.settings.tagline | default: 'Worn, your way'
+  assign edition_label = section.settings.edition_label | default: 'Fall / Winter 2027'
+  assign edition_short = section.settings.edition_short | default: 'FW 27'
+  assign index_label = section.settings.index_label | default: 'The wardrobe'
+  assign pieces_label = section.settings.index_pieces_label | default: 'Pieces'
+  assign collections_label = section.settings.index_collections_label | default: 'Collections'
+  assign lookbook_label = section.settings.index_lookbook_label | default: 'Lookbook'
+  assign collections_heading = section.settings.collections_heading | default: 'Ways to wear the edit.'
+  assign lookbook_kicker = section.settings.lookbook_kicker | default: 'The lookbook'
+  assign lookbook_heading = section.settings.lookbook_heading | default: 'Worn, your way.'
+  assign lookbook_description = section.settings.lookbook_description | default: 'Layered knits, soft tailoring and easy sets — styled for Cairo days and cool evenings.'
+  assign lookbook_cta_label = section.settings.lookbook_cta_label | default: 'Open the lookbook'
+  assign lookbook_cta_url = section.settings.lookbook_cta_url
+  assign lookbook_caption_1 = section.settings.lookbook_caption_1 | default: 'Look 01 — The layer'
+  assign lookbook_caption_2 = section.settings.lookbook_caption_2 | default: 'Look 02 — The edit'
+  assign footer_note = section.settings.footer_note | default: 'Complimentary shipping on orders over 3,000 L.E.'
+  assign side2_label = section.settings.side_link_2_label | default: 'Fit guide'
+  assign side2_url = section.settings.side_link_2_url | default: '/pages/fit-guide'
+
+  assign spine_pieces = edition_label | append: ' — ' | append: index_label
+  assign spine_collections = edition_label | append: ' — ' | append: collections_label
+  assign spine_lookbook = edition_label | append: ' — ' | append: lookbook_label
+
+  assign zm_rows = ''
+  assign zm_stages = ''
+  assign zm_picks = ''
+  assign zm_cards = ''
+  assign zm_chips = ''
+  assign zm_items_index = 0
+  assign zm_has_categories = false
+  assign zm_first_url = routes.all_products_collection_url
+  assign look_fallback_1 = ''
+  assign look_fallback_2 = ''
+-%}
+
+{%- if use_blocks -%}
+  {%- for block in index_blocks -%}
+    {%- liquid
+      assign coll = block.settings.collection
+      assign item_url = block.settings.link
+      if item_url == blank and coll != blank
+        assign item_url = coll.url
+      endif
+      if item_url == blank
+        continue
+      endif
+
+      assign zm_items_index = zm_items_index | plus: 1
+      assign item_index = zm_items_index
+      assign key = 'cat-' | append: item_index
+      assign item_no = item_index | prepend: '0' | slice: -2, 2
+
+      assign item_title = block.settings.title
+      if item_title == blank and coll != blank
+        assign item_title = coll.title
+      endif
+      if item_title == blank
+        assign item_title = 'Collection'
+      endif
+
+      assign item_eyebrow = block.settings.eyebrow | default: 'The collection'
+      assign item_desc = block.settings.description
+      if item_desc == blank and coll != blank
+        assign item_desc = coll.description | strip_html | strip | truncate: 150
+      endif
+      if item_desc == blank
+        assign item_desc = 'Explore the ' | append: item_title | append: ' edit.'
+      endif
+
+      assign item_image = block.settings.image
+      if item_image == blank and coll != blank
+        assign item_image = coll.featured_image
+      endif
+      if item_image == blank and coll != blank
+        assign item_image = coll.products.first.featured_image
+      endif
+      assign item_image_alt = item_title
+      if item_image != blank and item_image.alt != blank
+        assign item_image_alt = item_image.alt
+      endif
+
+      assign product_count = 0
+      if coll != blank
+        assign product_count = coll.all_products_count | default: 0
+      endif
+
+      assign item_count = block.settings.count_label
+      if item_count == blank
+        if coll != blank
+          if product_count == 1
+            assign item_count = '1 piece'
+          else
+            assign item_count = product_count | append: ' pieces'
+          endif
+        else
+          assign item_count = 'Explore'
+        endif
+      endif
+
+      assign item_picks_label = 'Explore collection'
+      if coll != blank
+        if product_count > 2
+          assign item_picks_label = '2 of ' | append: product_count
+        elsif product_count > 0
+          assign item_picks_label = product_count | append: ' of ' | append: product_count
+        endif
+      endif
+
+      assign item_cta = block.settings.cta_label
+      if item_cta == blank
+        assign item_cta = 'Shop ' | append: item_title
+      endif
+
+      assign item_title_down = item_title | downcase
+      assign item_url_down = item_url | downcase
+      assign item_is_sale = false
+      if block.settings.highlight or item_title_down contains 'sale' or item_url_down contains '/collections/sale'
+        assign item_is_sale = true
+      endif
+
+      assign block_attrs = block.shopify_attributes
+      assign is_first = false
+      if item_index == 1
+        assign is_first = true
+      endif
+    -%}
+    {%- capture row_html -%}
+      {% render 'ziad-masthead-index-item',
+        key: key,
+        no: item_no,
+        title: item_title,
+        url: item_url,
+        count_label: item_count,
+        picks_label: item_picks_label,
+        description: item_desc,
+        image: item_image,
+        image_alt: item_image_alt,
+        cta_label: item_cta,
+        is_sale: item_is_sale,
+        block_attributes: block_attrs
+      %}
+    {%- endcapture -%}
+    {%- assign zm_rows = zm_rows | append: row_html -%}
+
+    {%- capture stage_html -%}
+      {% render 'ziad-masthead-stage',
+        key: key,
+        no: item_no,
+        total: index_total_display,
+        title: item_title,
+        count_label: item_count,
+        description: item_desc,
+        image: item_image,
+        image_alt: item_image_alt,
+        url: item_url,
+        cta_label: item_cta,
+        edition_short: edition_short,
+        active: is_first
+      %}
+    {%- endcapture -%}
+    {%- assign zm_stages = zm_stages | append: stage_html -%}
+
+    {%- capture picks_html -%}
+      {% render 'ziad-masthead-picks',
+        key: key,
+        collection: coll,
+        title: item_title,
+        url: item_url,
+        cta_label: item_cta,
+        active: is_first
+      %}
+    {%- endcapture -%}
+    {%- assign zm_picks = zm_picks | append: picks_html -%}
+
+    {%- if item_index <= 4 -%}
+      {%- capture card_html -%}
+        {% render 'ziad-masthead-collection-card',
+          key: key,
+          no: item_no,
+          title: item_title,
+          eyebrow: item_eyebrow,
+          cta_label: item_cta,
+          image: item_image,
+          image_alt: item_image_alt,
+          url: item_url
+        %}
+      {%- endcapture -%}
+      {%- assign zm_cards = zm_cards | append: card_html -%}
+    {%- endif -%}
+
+    {%- if item_index <= 3 -%}
+      {%- capture chip_html -%}
+        <span class="zm-look-chip">{{ item_no }} — {{ item_title | escape }}</span>
+      {%- endcapture -%}
+      {%- assign zm_chips = zm_chips | append: chip_html -%}
+    {%- endif -%}
+
+    {%- if item_index == 1 -%}
+      {%- assign zm_first_url = item_url -%}
+      {%- if item_image != blank -%}
+        {%- assign look_fallback_1 = item_image -%}
+      {%- endif -%}
+    {%- endif -%}
+    {%- if item_index == 2 and item_image != blank -%}
+      {%- assign look_fallback_2 = item_image -%}
+    {%- endif -%}
+    {%- assign zm_has_categories = true -%}
+  {%- endfor -%}
+
+{%- elsif use_menu -%}
+  {%- for childlink in index_parent.links -%}
+    {%- liquid
+      assign item_url = childlink.url
+      if item_url == blank
+        continue
+      endif
+
+      assign zm_items_index = zm_items_index | plus: 1
+      assign item_index = zm_items_index
+      assign key = 'cat-' | append: item_index
+      assign item_no = item_index | prepend: '0' | slice: -2, 2
+
+      assign coll = ''
+      if childlink.type == 'collection_link' and childlink.object != blank
+        assign coll = childlink.object
+      endif
+      if coll == blank and item_url contains '/collections/'
+        assign child_handle = item_url | split: '/collections/' | last | split: '?' | first | split: '#' | first | split: '/' | first
+        if child_handle != blank
+          assign coll = collections[child_handle]
+        endif
+      endif
+
+      assign item_title = childlink.title | default: 'Collection'
+      assign item_eyebrow = 'The collection'
+      assign item_desc = ''
+      if coll != blank
+        assign item_desc = coll.description | strip_html | strip | truncate: 150
+      endif
+      if item_desc == blank
+        assign item_desc = 'Explore the ' | append: item_title | append: ' edit.'
+      endif
+
+      assign item_image = ''
+      if coll != blank
+        assign item_image = coll.featured_image
+        if item_image == blank
+          assign item_image = coll.products.first.featured_image
+        endif
+      endif
+      assign item_image_alt = item_title
+      if item_image != blank and item_image.alt != blank
+        assign item_image_alt = item_image.alt
+      endif
+
+      assign product_count = 0
+      if coll != blank
+        assign product_count = coll.all_products_count | default: 0
+      endif
+
+      assign item_count = 'Explore'
+      if coll != blank
+        if product_count == 1
+          assign item_count = '1 piece'
+        else
+          assign item_count = product_count | append: ' pieces'
+        endif
+      endif
+
+      assign item_picks_label = 'Explore collection'
+      if coll != blank
+        if product_count > 2
+          assign item_picks_label = '2 of ' | append: product_count
+        elsif product_count > 0
+          assign item_picks_label = product_count | append: ' of ' | append: product_count
+        endif
+      endif
+
+      assign item_cta = 'Shop ' | append: item_title
+      assign item_title_down = item_title | downcase
+      assign item_url_down = item_url | downcase
+      assign item_is_sale = false
+      if item_title_down contains 'sale' or item_url_down contains '/collections/sale'
+        assign item_is_sale = true
+      endif
+
+      assign block_attrs = ''
+      assign is_first = false
+      if item_index == 1
+        assign is_first = true
+      endif
+    -%}
+    {%- capture row_html -%}
+      {% render 'ziad-masthead-index-item',
+        key: key,
+        no: item_no,
+        title: item_title,
+        url: item_url,
+        count_label: item_count,
+        picks_label: item_picks_label,
+        description: item_desc,
+        image: item_image,
+        image_alt: item_image_alt,
+        cta_label: item_cta,
+        is_sale: item_is_sale,
+        block_attributes: block_attrs
+      %}
+    {%- endcapture -%}
+    {%- assign zm_rows = zm_rows | append: row_html -%}
+
+    {%- capture stage_html -%}
+      {% render 'ziad-masthead-stage',
+        key: key,
+        no: item_no,
+        total: index_total_display,
+        title: item_title,
+        count_label: item_count,
+        description: item_desc,
+        image: item_image,
+        image_alt: item_image_alt,
+        url: item_url,
+        cta_label: item_cta,
+        edition_short: edition_short,
+        active: is_first
+      %}
+    {%- endcapture -%}
+    {%- assign zm_stages = zm_stages | append: stage_html -%}
+
+    {%- capture picks_html -%}
+      {% render 'ziad-masthead-picks',
+        key: key,
+        collection: coll,
+        title: item_title,
+        url: item_url,
+        cta_label: item_cta,
+        active: is_first
+      %}
+    {%- endcapture -%}
+    {%- assign zm_picks = zm_picks | append: picks_html -%}
+
+    {%- if item_index <= 4 -%}
+      {%- capture card_html -%}
+        {% render 'ziad-masthead-collection-card',
+          key: key,
+          no: item_no,
+          title: item_title,
+          eyebrow: item_eyebrow,
+          cta_label: item_cta,
+          image: item_image,
+          image_alt: item_image_alt,
+          url: item_url
+        %}
+      {%- endcapture -%}
+      {%- assign zm_cards = zm_cards | append: card_html -%}
+    {%- endif -%}
+
+    {%- if item_index <= 3 -%}
+      {%- capture chip_html -%}
+        <span class="zm-look-chip">{{ item_no }} — {{ item_title | escape }}</span>
+      {%- endcapture -%}
+      {%- assign zm_chips = zm_chips | append: chip_html -%}
+    {%- endif -%}
+
+    {%- if item_index == 1 -%}
+      {%- assign zm_first_url = item_url -%}
+      {%- if item_image != blank -%}
+        {%- assign look_fallback_1 = item_image -%}
+      {%- endif -%}
+    {%- endif -%}
+    {%- if item_index == 2 and item_image != blank -%}
+      {%- assign look_fallback_2 = item_image -%}
+    {%- endif -%}
+    {%- assign zm_has_categories = true -%}
+  {%- endfor -%}
+
+{%- else -%}
+  {%- for coll in collections -%}
+    {%- liquid
+      if coll.handle == 'frontpage'
+        continue
+      endif
+      if zm_items_index >= 8
+        break
+      endif
+
+      assign item_url = coll.url
+      if item_url == blank
+        continue
+      endif
+
+      assign zm_items_index = zm_items_index | plus: 1
+      assign item_index = zm_items_index
+      assign key = 'cat-' | append: item_index
+      assign item_no = item_index | prepend: '0' | slice: -2, 2
+
+      assign item_title = coll.title | default: 'Collection'
+      assign item_eyebrow = 'The collection'
+      assign item_desc = coll.description | strip_html | strip | truncate: 150
+      if item_desc == blank
+        assign item_desc = 'Explore the ' | append: item_title | append: ' edit.'
+      endif
+
+      assign item_image = coll.featured_image
+      if item_image == blank
+        assign item_image = coll.products.first.featured_image
+      endif
+      assign item_image_alt = item_title
+      if item_image != blank and item_image.alt != blank
+        assign item_image_alt = item_image.alt
+      endif
+
+      assign product_count = coll.all_products_count | default: 0
+      assign item_count = product_count | append: ' pieces'
+      if product_count == 1
+        assign item_count = '1 piece'
+      endif
+
+      assign item_picks_label = 'Explore collection'
+      if product_count > 2
+        assign item_picks_label = '2 of ' | append: product_count
+      elsif product_count > 0
+        assign item_picks_label = product_count | append: ' of ' | append: product_count
+      endif
+
+      assign item_cta = 'Shop ' | append: item_title
+      assign item_title_down = item_title | downcase
+      assign item_url_down = item_url | downcase
+      assign item_is_sale = false
+      if item_title_down contains 'sale' or item_url_down contains '/collections/sale'
+        assign item_is_sale = true
+      endif
+
+      assign block_attrs = ''
+      assign is_first = false
+      if item_index == 1
+        assign is_first = true
+      endif
+    -%}
+    {%- capture row_html -%}
+      {% render 'ziad-masthead-index-item',
+        key: key,
+        no: item_no,
+        title: item_title,
+        url: item_url,
+        count_label: item_count,
+        picks_label: item_picks_label,
+        description: item_desc,
+        image: item_image,
+        image_alt: item_image_alt,
+        cta_label: item_cta,
+        is_sale: item_is_sale,
+        block_attributes: block_attrs
+      %}
+    {%- endcapture -%}
+    {%- assign zm_rows = zm_rows | append: row_html -%}
+
+    {%- capture stage_html -%}
+      {% render 'ziad-masthead-stage',
+        key: key,
+        no: item_no,
+        total: index_total_display,
+        title: item_title,
+        count_label: item_count,
+        description: item_desc,
+        image: item_image,
+        image_alt: item_image_alt,
+        url: item_url,
+        cta_label: item_cta,
+        edition_short: edition_short,
+        active: is_first
+      %}
+    {%- endcapture -%}
+    {%- assign zm_stages = zm_stages | append: stage_html -%}
+
+    {%- capture picks_html -%}
+      {% render 'ziad-masthead-picks',
+        key: key,
+        collection: coll,
+        title: item_title,
+        url: item_url,
+        cta_label: item_cta,
+        active: is_first
+      %}
+    {%- endcapture -%}
+    {%- assign zm_picks = zm_picks | append: picks_html -%}
+
+    {%- if item_index <= 4 -%}
+      {%- capture card_html -%}
+        {% render 'ziad-masthead-collection-card',
+          key: key,
+          no: item_no,
+          title: item_title,
+          eyebrow: item_eyebrow,
+          cta_label: item_cta,
+          image: item_image,
+          image_alt: item_image_alt,
+          url: item_url
+        %}
+      {%- endcapture -%}
+      {%- assign zm_cards = zm_cards | append: card_html -%}
+    {%- endif -%}
+
+    {%- if item_index <= 3 -%}
+      {%- capture chip_html -%}
+        <span class="zm-look-chip">{{ item_no }} — {{ item_title | escape }}</span>
+      {%- endcapture -%}
+      {%- assign zm_chips = zm_chips | append: chip_html -%}
+    {%- endif -%}
+
+    {%- if item_index == 1 -%}
+      {%- assign zm_first_url = item_url -%}
+      {%- if item_image != blank -%}
+        {%- assign look_fallback_1 = item_image -%}
+      {%- endif -%}
+    {%- endif -%}
+    {%- if item_index == 2 and item_image != blank -%}
+      {%- assign look_fallback_2 = item_image -%}
+    {%- endif -%}
+    {%- assign zm_has_categories = true -%}
+  {%- endfor -%}
+{%- endif -%}
+
+{%- liquid
+  assign lookbook_image_1 = section.settings.lookbook_image_1
+  if lookbook_image_1 == blank
+    assign lookbook_image_1 = look_fallback_1
+  endif
+  assign lookbook_image_2 = section.settings.lookbook_image_2
+  if lookbook_image_2 == blank
+    assign lookbook_image_2 = look_fallback_2
+  endif
+  if lookbook_image_2 == blank
+    assign lookbook_image_2 = lookbook_image_1
+  endif
+  if lookbook_cta_url == blank
+    assign lookbook_cta_url = zm_first_url
+  endif
+
+  assign look_image_alt_1 = lookbook_heading
+  if lookbook_image_1 != blank and lookbook_image_1.alt != blank
+    assign look_image_alt_1 = lookbook_image_1.alt
+  endif
+  assign look_image_alt_2 = lookbook_heading
+  if lookbook_image_2 != blank and lookbook_image_2.alt != blank
+    assign look_image_alt_2 = lookbook_image_2.alt
+  endif
+
+  assign index_chips_clean = zm_chips | strip
+-%}
+
+<div
+  class="zm-overlay"
+  id="zm-index-{{ section.id }}"
+  data-zm-overlay
+  role="dialog"
+  aria-modal="true"
+  aria-label="{{ shop.name | escape }} index"
+  aria-hidden="true"
+  inert
+  data-zm-spine-pieces="{{ spine_pieces | escape }}"
+  data-zm-spine-collections="{{ spine_collections | escape }}"
+  data-zm-spine-lookbook="{{ spine_lookbook | escape }}"
+>
+  <div class="zm-overlay-inner">
+    <div class="zm-spine" aria-hidden="true">
+      <span data-zm-spine>{{ spine_pieces | escape }}</span>
+    </div>
+
+    <div class="zm-obar">
+      <div class="zm-brand">
+        <span class="zm-seal" aria-hidden="true">{{ shop.name | slice: 0, 1 | escape }}</span>
+        {{ shop.name | escape }} — Index
+      </div>
+
+      <nav class="zm-tabs" role="tablist" aria-label="Index sections">
+        <button
+          type="button"
+          class="zm-tab is-on"
+          id="zm-tab-{{ section.id }}-pieces"
+          role="tab"
+          aria-selected="true"
+          aria-controls="zm-panel-{{ section.id }}-pieces"
+          tabindex="0"
+          data-zm-tab="pieces"
+        >
+          {{ pieces_label | escape }}
+        </button>
+        <button
+          type="button"
+          class="zm-tab"
+          id="zm-tab-{{ section.id }}-collections"
+          role="tab"
+          aria-selected="false"
+          aria-controls="zm-panel-{{ section.id }}-collections"
+          tabindex="-1"
+          data-zm-tab="collections"
+        >
+          {{ collections_label | escape }}
+        </button>
+        <button
+          type="button"
+          class="zm-tab"
+          id="zm-tab-{{ section.id }}-lookbook"
+          role="tab"
+          aria-selected="false"
+          aria-controls="zm-panel-{{ section.id }}-lookbook"
+          tabindex="-1"
+          data-zm-tab="lookbook"
+        >
+          {{ lookbook_label | escape }}
+        </button>
+      </nav>
+
+      <div class="zm-obar-right">
+        <a class="zm-bag-link" href="{{ routes.cart_url }}" data-zm-cart-trigger>
+          Bag ({{ cart.item_count }})
+        </a>
+        <span class="zm-keys" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> browse</span>
+        <button type="button" class="zm-close" data-zm-close aria-label="{{ 'accessibility.close' | t | escape }}">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M2.5 2.5l11 11M13.5 2.5l-11 11"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="zm-panels">
+      <div
+        class="zm-panel is-on"
+        id="zm-panel-{{ section.id }}-pieces"
+        role="tabpanel"
+        aria-labelledby="zm-tab-{{ section.id }}-pieces"
+        data-zm-panel="pieces"
+      >
+        <div class="zm-obody">
+          <div class="zm-index">
+            <div class="zm-index-head">
+              <span>{{ index_label | escape }} — {{ edition_short | escape }}</span>
+              <span>{{ index_total_display }} categories · {{ all_count }} pieces</span>
+            </div>
+            {%- if zm_has_categories -%}
+              <div class="zm-index-list" data-zm-index-list>
+                {{ zm_rows }}
+              </div>
+            {%- else -%}
+              <p class="zm-empty">
+                New chapters are being prepared.
+                <a href="{{ routes.all_products_collection_url }}">Browse all pieces →</a>
+              </p>
+            {%- endif -%}
+          </div>
+
+          {%- if zm_has_categories -%}
+            <div class="zm-prev" data-zm-prev>
+              <div class="zm-stage" data-zm-stage>
+                {{ zm_stages }}
+              </div>
+              <div class="zm-picks-head">
+                <span>Pulled from this edit</span>
+                <span data-zm-picks-count></span>
+              </div>
+              <div class="zm-picks-stack">
+                {{ zm_picks }}
+              </div>
+            </div>
+          {%- endif -%}
+        </div>
+      </div>
+
+      <div
+        class="zm-panel"
+        id="zm-panel-{{ section.id }}-collections"
+        role="tabpanel"
+        aria-labelledby="zm-tab-{{ section.id }}-collections"
+        data-zm-panel="collections"
+        hidden
+      >
+        <div class="zm-collbody">
+          <div class="zm-coll-head">
+            <h3>{{ collections_heading | escape }}</h3>
+            <span>{{ index_total_display }} chapters · {{ all_count }} pieces</span>
+          </div>
+          {%- if zm_has_categories -%}
+            <div class="zm-coll-grid">
+              {{ zm_cards }}
+            </div>
+          {%- else -%}
+            <p class="zm-empty">
+              Collections are being curated.
+              <a href="{{ routes.all_products_collection_url }}">Browse all pieces →</a>
+            </p>
+          {%- endif -%}
+        </div>
+      </div>
+
+      <div
+        class="zm-panel"
+        id="zm-panel-{{ section.id }}-lookbook"
+        role="tabpanel"
+        aria-labelledby="zm-tab-{{ section.id }}-lookbook"
+        data-zm-panel="lookbook"
+        hidden
+      >
+        <div class="zm-look">
+          <div class="zm-look-txt">
+            <span class="zm-micro">{{ lookbook_kicker | escape }} — {{ edition_short | escape }}</span>
+            <h3>{{ lookbook_heading | escape }}</h3>
+            <p>{{ lookbook_description | escape }}</p>
+            <a class="zm-btn zm-btn--deep" href="{{ lookbook_cta_url }}">
+              {{ lookbook_cta_label | escape }}
+              <svg viewBox="0 0 14 10" aria-hidden="true">
+                <path d="M1 5h11M8.5 1.5 12 5l-3.5 3.5"/>
+              </svg>
+            </a>
+            {%- if index_chips_clean != blank -%}
+              <div class="zm-looks">
+                {{ zm_chips }}
+              </div>
+            {%- endif -%}
+          </div>
+
+          <div class="zm-look-imgs">
+            <div class="zm-look-img">
+              {%- if lookbook_image_1 != blank -%}
+                {{ lookbook_image_1 | image_url: width: 900 | image_tag: widths: '400, 600, 900', sizes: '(min-width: 990px) 28vw, 50vw', loading: 'lazy', alt: look_image_alt_1 }}
+              {%- else -%}
+                {{ 'lifestyle-1' | placeholder_svg_tag: 'zm-placeholder' }}
+              {%- endif -%}
+              <span>{{ lookbook_caption_1 | escape }}</span>
+            </div>
+            <div class="zm-look-img">
+              {%- if lookbook_image_2 != blank -%}
+                {{ lookbook_image_2 | image_url: width: 900 | image_tag: widths: '400, 600, 900', sizes: '(min-width: 990px) 20vw, 50vw', loading: 'lazy', alt: look_image_alt_2 }}
+              {%- else -%}
+                {{ 'lifestyle-2' | placeholder_svg_tag: 'zm-placeholder' }}
+              {%- endif -%}
+              <span>{{ lookbook_caption_2 | escape }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="zm-ofoot">
+      <span>{{ footer_note | escape }}</span>
+      <div class="zm-ofoot-mid">
+        <button type="button" data-zm-tab-link="lookbook">
+          {{ edition_short | escape }} Lookbook
+        </button>
+        {%- if side2_label != blank and side2_url != blank -%}
+          <a href="{{ side2_url }}">{{ side2_label | escape }}</a>
+        {%- endif -%}
+        {%- if shop.customer_accounts_enabled -%}
+          <a href="{{ routes.account_url }}">Account</a>
+        {%- endif -%}
+      </div>
+      <a class="zm-ofoot-go" href="{{ routes.all_products_collection_url }}">
+        {%- if all_count > 0 -%}
+          All {{ all_count }} pieces
+        {%- else -%}
+          All pieces
+        {%- endif -%}
+        <svg viewBox="0 0 14 10" aria-hidden="true">
+          <path d="M1 5h11M8.5 1.5 12 5l-3.5 3.5"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+</div>
