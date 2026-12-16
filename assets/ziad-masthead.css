@@ -112,6 +112,8 @@ ziad-masthead :focus-visible,
 .zm-header.header {
   display: flex;
   flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
   position: relative;
   width: 100%;
   max-width: none;
@@ -125,6 +127,7 @@ ziad-masthead :focus-visible,
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
+  width: 100%;
   min-height: 86px;
   padding: 0 clamp(18px, 3.2vw, 40px);
   background: linear-gradient(180deg, #fffaf4, rgba(251, 246, 239, 0.3));
@@ -569,6 +572,7 @@ ziad-masthead :focus-visible,
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
   min-height: 46px;
   padding: 0 clamp(18px, 3.2vw, 40px);
   border-top: 1px solid var(--zm-line);
@@ -1953,7 +1957,7 @@ ziad-masthead :focus-visible,
 
 /* ---------- responsive ---------- */
 
-@media (max-width: 1240px) {
+@media (max-width: 989px) {
   .zm-nav-edge {
     display: none;
   }

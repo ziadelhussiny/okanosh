@@ -269,6 +269,16 @@
 
           {% render 'header-search', input_id: 'Search-In-Modal', label: search_label %}
 
+          {%- if shop.customer_accounts_enabled -%}
+            <shopify-account
+              menu="{{ settings.customer_account_menu | default: 'customer-account-main-menu' }}"
+              class="header__icon header__icon--account zm-action-btn zm-account"
+            >
+              <span slot="signed-out-avatar" class="svg-wrapper">{{ 'icon-account.svg' | inline_asset_content }}</span>
+              <span slot="signed-out-avatar" class="visually-hidden">{{ 'customer.log_in' | t }}</span>
+            </shopify-account>
+          {%- endif -%}
+
           <button
             type="button"
             class="header__icon header__icon--wishlist zm-action-btn"
@@ -284,16 +294,6 @@
             </span>
             <span class="zt-wishlist-count zm-count" data-ziad-wishlist-count hidden>0</span>
           </button>
-
-          {%- if shop.customer_accounts_enabled -%}
-            <shopify-account
-              menu="{{ settings.customer_account_menu | default: 'customer-account-main-menu' }}"
-              class="header__icon header__icon--account zm-action-btn zm-account"
-            >
-              <span slot="signed-out-avatar" class="svg-wrapper">{{ 'icon-account.svg' | inline_asset_content }}</span>
-              <span slot="signed-out-avatar" class="visually-hidden">{{ 'customer.log_in' | t }}</span>
-            </shopify-account>
-          {%- endif -%}
 
           {%- for block in section.blocks -%}
             {%- if block.type == '@app' -%}
@@ -367,6 +367,15 @@
           </svg>
         </button>
 
+        {%- if shop.customer_accounts_enabled -%}
+          <a href="{{ routes.account_url }}" class="zm-action-btn zm-compact-account" aria-label="Account">
+            <svg class="zm-ui-icon" viewBox="0 0 20 20" aria-hidden="true">
+              <circle cx="10" cy="6.3" r="3"/>
+              <path d="M3.8 17c.4-3.2 2.7-5 6.2-5s5.8 1.8 6.2 5"/>
+            </svg>
+          </a>
+        {%- endif -%}
+
         <button
           type="button"
           class="zm-action-btn"
@@ -380,15 +389,6 @@
           </svg>
           <span class="zt-wishlist-count zm-count" data-ziad-wishlist-count hidden>0</span>
         </button>
-
-        {%- if shop.customer_accounts_enabled -%}
-          <a href="{{ routes.account_url }}" class="zm-action-btn zm-compact-account" aria-label="Account">
-            <svg class="zm-ui-icon" viewBox="0 0 20 20" aria-hidden="true">
-              <circle cx="10" cy="6.3" r="3"/>
-              <path d="M3.8 17c.4-3.2 2.7-5 6.2-5s5.8 1.8 6.2 5"/>
-            </svg>
-          </a>
-        {%- endif -%}
 
         <a
           href="{{ routes.cart_url }}"
