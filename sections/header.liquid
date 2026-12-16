@@ -51,21 +51,9 @@
 <script src="{{ 'cart-notification.js' | asset_url }}" defer="defer"></script>
 
 {%- liquid
-  assign has_app_block = false
-  for block in section.blocks
-    if block.type == '@app'
-      assign has_app_block = true
-    endif
-  endfor
-
   assign header_tag = 'div'
   if section.settings.sticky_header_type != 'none'
     assign header_tag = 'sticky-header'
-  endif
-
-  assign social_links = false
-  if settings.social_twitter_link != blank or settings.social_facebook_link != blank or settings.social_pinterest_link != blank or settings.social_instagram_link != blank or settings.social_youtube_link != blank or settings.social_vimeo_link != blank or settings.social_tiktok_link != blank or settings.social_tumblr_link != blank or settings.social_snapchat_link != blank
-    assign social_links = true
   endif
 
   assign country_selector = false
@@ -770,8 +758,8 @@
     {
       "type": "url",
       "id": "side_link_2_url",
-      "default": "/pages/fit-guide",
-      "label": "Left side link 2 URL"
+      "label": "Left side link 2 URL",
+      "info": "Leave blank to keep the built-in /pages/fit-guide fallback."
     },
     {
       "type": "text",
