@@ -1,6 +1,6 @@
 <product-info
   id="MainProduct-{{ section.id }}"
-  class="section-{{ section.id }}-padding gradient color-{{ section.settings.color_scheme }}"
+  class="okanosh-pdp section-{{ section.id }}-padding gradient color-{{ section.settings.color_scheme }}"
   data-section="{{ section.id }}"
   data-product-id="{{ product.id }}"
   data-update-url="true"
@@ -508,6 +508,10 @@
                     section_id: section.id,
                     show_pickup_availability: true
                   -%}
+                  <a class="zt-pdp-look-link" href="#OkanoshCompleteLook" data-look-jump
+                    {% if product.metafields.custom.complete_the_look.value == blank and collections['pants'] == blank and collections['knitwear'] == blank %}hidden{% endif %}>
+                    Complete the look <span aria-hidden="true">↓</span>
+                  </a>
                 {%- when 'rating' -%}
                   {%- if product.metafields.reviews.rating.value != blank -%}
                     <div class="rating-wrapper">

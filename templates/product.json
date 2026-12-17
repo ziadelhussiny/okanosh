@@ -26,21 +26,28 @@
         "care": { "type": "collapsible_tab", "settings": { "heading": "Product care", "icon": "none", "content": "<h4>Dry clean recommended for all our products.<br>Do not tumble dry.<br>Do not bleach.<br>Avoid machine washing.<br>Wash inside out.<br>Iron on low heat (max 40°C).</h4>", "page": "" } },
         "share": { "type": "share", "settings": { "share_label": "Share" } }
       },
-      "block_order": ["vendor", "title", "price", "wishlist", "variant_picker", "size_chart", "assurance", "quantity_selector", "buy_buttons", "description", "returns", "care", "share"],
+      "block_order": ["vendor", "title", "price", "wishlist", "variant_picker", "size_chart", "quantity_selector", "buy_buttons", "assurance", "description", "returns", "care", "share"],
       "settings": {
         "enable_sticky_info": true,
         "color_scheme": "scheme-1",
-        "media_size": "large",
+        "media_size": "medium",
         "constrain_to_viewport": true,
         "media_fit": "contain",
         "gallery_layout": "thumbnail",
-        "mobile_thumbnails": "hide",
+        "mobile_thumbnails": "show",
         "media_position": "left",
         "image_zoom": "lightbox",
         "hide_variants": true,
         "enable_video_looping": false,
         "padding_top": 36,
         "padding_bottom": 12
+      }
+    },
+    "complete_look": {
+      "type": "ziad-complete-look",
+      "settings": {
+        "heading": "Complete the look",
+        "product_limit": 3
       }
     },
     "related-products": {
@@ -71,5 +78,5 @@
       }
     }
   },
-  "order": ["main", "related-products", "recently-viewed"]
+  "order": ["main", "complete_look", "related-products", "recently-viewed"]
 }

@@ -1,0 +1,61 @@
+{%- liquid
+  assign colour_index = -1
+  for option in piece.options_with_values
+    assign option_name = option.name | downcase
+    if option_name == 'color' or option_name == 'colour'
+      assign colour_index = forloop.index0
+      break
+    endif
+  endfor
+  assign primary_image = piece.featured_image
+  assign alternate_image = piece.images[1]
+  assign piece_select_id = 'LookVariant-' | append: section_id | append: '-' | append: piece.id
+-%}
+<article class="zt-outfit-piece" data-look-piece>
+  <a class="zt-outfit-piece__image" href="{{ piece.url }}" tabindex="-1" aria-hidden="true" data-look-image-link>
+    {%- if primary_image != blank -%}
+      {{ primary_image | image_url: width: 520 | image_tag: widths: '180, 260, 380, 520', sizes: '(min-width: 990px) 24vw, 48vw', loading: 'lazy', alt: '' }}
+    {%- else -%}
+      {{ 'product-apparel-1' | placeholder_svg_tag }}
+    {%- endif -%}
+    {%- if alternate_image != blank -%}
+      {{ alternate_image | image_url: width: 520 | image_tag: class: 'zt-outfit-piece__alternate', widths: '180, 260, 380, 520', sizes: '(min-width: 990px) 24vw, 48vw', loading: 'lazy', alt: '' }}
+    {%- endif -%}
+  </a>
+  <div class="zt-outfit-piece__details">
+    <div class="zt-outfit-piece__title-row">
+      <a href="{{ piece.url }}" data-look-link>{{ piece.title | escape }}</a>
+      <span data-look-price>{{ piece.price | money }}</span>
+    </div>
+    <p class="zt-outfit-piece__match" data-look-match hidden></p>
+    {%- unless piece.requires_selling_plan -%}
+      {%- capture available_variants -%}
+        {%- for variant in piece.variants -%}
+          {%- assign minimum = variant.quantity_rule.min | default: 1 -%}
+          {%- if variant.available and minimum == 1 and variant.requires_selling_plan != true -%}
+            {%- assign variant_colour = '' -%}
+            {%- if colour_index >= 0 -%}{%- assign variant_colour = variant.options[colour_index] -%}{%- endif -%}
+            <option value="{{ variant.id }}" data-amount="{{ variant.price }}" data-money="{{ variant.price | money | escape }}"
+              data-colour="{{ variant_colour | escape }}" data-url="{{ variant.url | escape }}"
+              {% if variant.featured_image != blank %}data-image="{{ variant.featured_image | image_url: width: 520 }}"{% endif %}>
+              {% if piece.has_only_default_variant %}One size{% else %}{{ variant.title | escape }}{% endif %}
+            </option>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endcapture -%}
+    {%- endunless -%}
+    {%- if available_variants != blank -%}
+      <label class="visually-hidden" for="{{ piece_select_id }}">Choose an option for {{ piece.title | escape }}</label>
+      <select id="{{ piece_select_id }}" data-look-select hidden>
+        <option value="">Choose an option</option>
+        {{ available_variants }}
+      </select>
+      <label class="zt-outfit-piece__pick" data-look-pick hidden>
+        <input type="checkbox" data-look-include disabled>
+        <span>Include this piece<span class="visually-hidden">, {{ piece.title | escape }}</span></span>
+      </label>
+    {%- else -%}
+      <a href="{{ piece.url }}" class="zt-outfit-piece__details-link">View purchase options</a>
+    {%- endif -%}
+  </div>
+</article>

@@ -1491,4 +1491,28 @@ a.product__text {
   .recipient-form > input[type='checkbox']:checked + label .icon-checkmark {
     border: none;
   }
+
+.okanosh-pdp .product__column-sticky {
+  padding-block-start: 1.4rem;
+  border-block-start: 1px solid #bc7969;
+}
+
+.okanosh-pdp .product__info-container .product__title h1 {
+  max-width: 17ch;
+  text-wrap: balance;
+  letter-spacing: -.045em;
+}
+
+.zt-pdp-look-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2rem;
+  min-height: 4.4rem;
+  color: #6c3025;
+  font-size: 1.4rem;
+  text-underline-offset: .23em;
+}
+
+.zt-pdp-look-link[hidden],
+.quick-add-modal .zt-pdp-look-link { display: none; }
 }

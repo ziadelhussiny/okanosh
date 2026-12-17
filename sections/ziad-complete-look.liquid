@@ -1,0 +1,68 @@
+<div id="OkanoshCompleteLook">
+{{ 'ziad-complete-look.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'ziad-complete-look.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign look_products = product.metafields.custom.complete_the_look.value
+  assign look_currency = cart.currency.iso_code | default: localization.country.currency.iso_code | default: shop.currency
+  assign use_recommendations = false
+  if look_products == blank
+    assign use_recommendations = true
+    if recommendations.performed
+      assign look_products = recommendations.products
+      if look_products == blank
+        assign fallback_collection = section.settings.fallback_collection
+        if fallback_collection == blank
+          assign collection_handles = product.collections | map: 'handle'
+          if collection_handles contains 'pants'
+            assign fallback_collection = collections['knitwear']
+          elsif collection_handles contains 'dresses' or collection_handles contains 'loungewear'
+            assign fallback_collection = collections['jackets']
+          else
+            assign fallback_collection = collections['pants']
+          endif
+        endif
+        assign look_products = fallback_collection.products
+      endif
+    endif
+  endif
+-%}
+
+{%- if use_recommendations -%}
+  <product-recommendations
+    class="zt-complete-look-recommendations"
+    data-url="{{ routes.product_recommendations_url }}?intent=complementary&amp;limit=8"
+    data-section-id="{{ section.id }}"
+    data-product-id="{{ product.id }}"
+  >
+{%- endif -%}
+{%- if look_products != blank -%}
+  {% render 'ziad-complete-look',
+    product: product,
+    look_products: look_products,
+    section: section,
+    currency: look_currency,
+    cart_add_url: routes.cart_add_url,
+    cart_url: routes.cart_url
+  %}
+{%- endif -%}
+{%- if use_recommendations -%}
+  </product-recommendations>
+{%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Complete the look",
+  "tag": "section",
+  "class": "section",
+  "limit": 1,
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Complete the look" },
+    { "type": "collection", "id": "fallback_collection", "label": "Fallback collection", "info": "Used when the product has no curated pieces or complementary recommendations. Defaults to an Okanosh pairing collection based on the product." },
+    { "type": "range", "id": "product_limit", "label": "Pieces to show", "min": 2, "max": 4, "step": 1, "default": 3 }
+  ],
+  "presets": [{ "name": "Complete the look" }]
+}
+{% endschema %}

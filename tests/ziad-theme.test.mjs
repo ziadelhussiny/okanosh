@@ -239,3 +239,11 @@ test('mobile hero media has a bounded viewport-aware height', async () => {
   assert.match(css, /\.zt-hero__mobile-media\s*\{[^}]*height:\s*clamp\([^;]+svh[^;]+\)/s);
   assert.match(css, /\.zt-hero__mobile-media\s*\{[^}]*min-height:\s*0/s);
 });
+
+test('product template loads outfit shopping before generic recommendations', async () => {
+  const template = parseJsonc(await read('templates/product.json'));
+  const outfit = template.order.findIndex((id) => template.sections[id].type === 'ziad-complete-look');
+  assert.ok(outfit > 0);
+  assert.equal(template.sections[template.order[outfit - 1]].type, 'main-product');
+  assert.equal(template.sections[template.order[outfit + 1]].type, 'related-products');
+});
