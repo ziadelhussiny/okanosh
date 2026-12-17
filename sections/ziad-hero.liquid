@@ -1,13 +1,13 @@
 {% style %}
   #shopify-section-{{ section.id }} .zt-hero {
-    --hero-height: {{ section.settings.desktop_height | default: 620 }}px;
-    --hero-mobile-height: {{ section.settings.mobile_height | default: 420 }}px;
-    --hero-title-size: {{ section.settings.desktop_title | default: 96 }}px;
-    --hero-mobile-title-size: {{ section.settings.mobile_title | default: 54 }}px;
-    --hero-panel: {{ section.settings.panel_color | default: '#F8F3EF' }};
-    --hero-copy: {{ section.settings.copy_color | default: '#352A25' }};
-    --hero-cta: {{ section.settings.cta_color | default: '#8C4A3D' }};
-    --hero-cta-text: {{ section.settings.cta_text | default: '#F8F3EF' }};
+    --hero-height: {{ section.settings.desktop_height | default: 680 }}px;
+    --hero-mobile-height: {{ section.settings.mobile_height | default: 620 }}px;
+    --hero-title-size: {{ section.settings.desktop_title | default: 124 }}px;
+    --hero-mobile-title-size: {{ section.settings.mobile_title | default: 58 }}px;
+    --hero-panel: {{ section.settings.panel_color | default: '#352A25' }};
+    --hero-copy: {{ section.settings.copy_color | default: '#F8F3EF' }};
+    --hero-cta: {{ section.settings.cta_color | default: '#F8F3EF' }};
+    --hero-cta-text: {{ section.settings.cta_text | default: '#352A25' }};
     --hero-media-fit: {{ section.settings.media_fit | default: 'cover' }};
   }
 {% endstyle %}
@@ -51,7 +51,7 @@
       connectedCallback() {
         this.listeners = new AbortController();
         const { signal } = this.listeners;
-        const desktop = matchMedia('(min-width: 990px)');
+        const desktop = matchMedia('(min-width: 750px)');
         const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
         const videos = [...this.querySelectorAll('video[data-hero-src]')];
 
@@ -82,9 +82,9 @@
             }
           }, { signal });
 
-          video.addEventListener('loadedmetadata', () => {
-            if (video.videoWidth && video.videoHeight) {
-              media.style.setProperty('--hero-film-ratio', `${video.videoWidth} / ${video.videoHeight}`);
+          video.addEventListener('timeupdate', () => {
+            if (Number.isFinite(video.duration) && video.duration > 0) {
+              media.style.setProperty('--hero-progress', video.currentTime / video.duration);
             }
           }, { signal });
           video.addEventListener('playing', () => {
@@ -121,14 +121,14 @@
   "tag": "section",
   "class": "section",
   "settings": [
-    {"type":"range","id":"desktop_height","label":"Desktop hero height","min":360,"max":900,"step":10,"default":620,"unit":"px"},
-    {"type":"range","id":"mobile_height","label":"Mobile media height","min":200,"max":700,"step":10,"default":420,"unit":"px"},
-    {"type":"range","id":"desktop_title","label":"Desktop heading size","min":32,"max":100,"step":2,"default":96,"unit":"px"},
-    {"type":"range","id":"mobile_title","label":"Mobile heading size","min":24,"max":68,"step":2,"default":54,"unit":"px"},
-    {"type":"color","id":"panel_color","label":"Text panel background","default":"#F8F3EF"},
-    {"type":"color","id":"copy_color","label":"Text color","default":"#352A25"},
-    {"type":"color","id":"cta_color","label":"Button background","default":"#8C4A3D"},
-    {"type":"color","id":"cta_text","label":"Button text","default":"#F8F3EF"},
+    {"type":"range","id":"desktop_height","label":"Desktop hero height","min":360,"max":900,"step":10,"default":680,"unit":"px"},
+    {"type":"range","id":"mobile_height","label":"Mobile hero height","min":200,"max":700,"step":10,"default":620,"unit":"px"},
+    {"type":"range","id":"desktop_title","label":"Desktop heading size","min":32,"max":140,"step":2,"default":124,"unit":"px"},
+    {"type":"range","id":"mobile_title","label":"Mobile heading size","min":24,"max":68,"step":2,"default":58,"unit":"px"},
+    {"type":"color","id":"panel_color","label":"Hero background","default":"#352A25"},
+    {"type":"color","id":"copy_color","label":"Text color","default":"#F8F3EF"},
+    {"type":"color","id":"cta_color","label":"Button background","default":"#F8F3EF"},
+    {"type":"color","id":"cta_text","label":"Button text","default":"#352A25"},
     {"type":"select","id":"media_fit","label":"Image fit","default":"cover","options":[{"value":"cover","label":"Fill frame"},{"value":"contain","label":"Show full media"}]},
     { "type": "select", "id": "desktop_media_type", "label": "Desktop media", "default": "image", "options": [{ "value": "image", "label": "Image" }, { "value": "video", "label": "Video" }] },
     { "type": "image_picker", "id": "desktop_image", "label": "Desktop image / fallback" },

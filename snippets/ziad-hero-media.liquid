@@ -11,17 +11,13 @@
 {% enddoc %}
 {%- liquid
   assign source_url = ''
-  assign frame_ratio = '9 / 16'
-  assign image_sizes = '(min-width: 990px) 42vw, 100vw'
+  assign image_sizes = '(min-width: 750px) min(48vw, 520px), 100vw'
   assign image_widths = '375, 550, 750, 1100, 1500, 2000'
   assign max_width = 2000
 
   if media_type == 'video'
     assign source = video.sources | where: 'format', 'mp4' | sort: 'width' | last
     assign source_url = source.url | default: video_url
-    if source.width and source.height
-      assign frame_ratio = source.width | append: ' / ' | append: source.height
-    endif
   endif
 
   if viewport == 'mobile'
@@ -36,7 +32,6 @@
 
 <div
   class="zt-hero__media zt-hero__{{ viewport }}-media{% if source_url != blank %} zt-hero__media--film{% endif %}"
-  {% if source_url != blank %}style="--hero-film-ratio: {{ frame_ratio }}"{% endif %}
 >
   <div class="zt-hero__frame">
     {%- if source_url != blank -%}
@@ -49,7 +44,6 @@
   </div>
   {%- if source_url != blank -%}
     <div class="zt-hero__film-tools">
-      <span>Campaign film</span>
       <button
         type="button"
         class="zt-hero__motion"
@@ -61,6 +55,7 @@
         <span class="zt-hero__play-icon" aria-hidden="true">{{ 'icon-play.svg' | inline_asset_content }}</span>
         <span class="zt-hero__pause-icon" aria-hidden="true">{{ 'icon-pause.svg' | inline_asset_content }}</span>
       </button>
+      <span class="zt-hero__progress" aria-hidden="true"></span>
     </div>
   {%- endif -%}
 </div>
