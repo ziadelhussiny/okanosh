@@ -247,3 +247,36 @@ test('product template loads outfit shopping before generic recommendations', as
   assert.equal(template.sections[template.order[outfit - 1]].type, 'main-product');
   assert.equal(template.sections[template.order[outfit + 1]].type, 'related-products');
 });
+
+test('complete look section has smart matching settings', async () => {
+  const source = await read('sections/ziad-complete-look.liquid');
+  const match = source.match(/{% schema %}([\s\S]*?){% endschema %}/);
+  const parsed = JSON.parse(match[1]);
+  const settingIds = parsed.settings.map((s) => s.id);
+  assert.ok(settingIds.includes('match_by_color'), 'Missing match_by_color setting');
+  assert.ok(settingIds.includes('size_sync'), 'Missing size_sync setting');
+  assert.ok(settingIds.includes('show_stock'), 'Missing show_stock setting');
+  assert.ok(settingIds.includes('bundle_discount'), 'Missing bundle_discount setting');
+  const matchByColor = parsed.settings.find((s) => s.id === 'match_by_color');
+  assert.equal(matchByColor.default, true, 'match_by_color should default to true');
+  const sizeSync = parsed.settings.find((s) => s.id === 'size_sync');
+  assert.equal(sizeSync.default, true, 'size_sync should default to true');
+});
+
+test('complete look piece renders color swatches and size chips', async () => {
+  const source = await read('snippets/ziad-complete-look-piece.liquid');
+  assert.match(source, /data-look-swatches/, 'Missing color swatches container');
+  assert.match(source, /data-look-size/, 'Missing size chips');
+  assert.match(source, /data-look-stock/, 'Missing stock badge');
+  assert.match(source, /data-swatch=/, 'Missing swatch data attribute');
+});
+
+test('complete look CSS has responsive breakpoints', async () => {
+  const source = await read('sections/ziad-complete-look.liquid');
+  const [css] = source.match(/{% stylesheet %}([\s\S]*?){% endstylesheet %}/);
+  assert.match(css, /@media \(max-width: 989px\)/, 'Missing tablet breakpoint');
+  assert.match(css, /@media \(max-width: 549px\)/, 'Missing mobile breakpoint');
+  assert.match(css, /\.zt-swatch/, 'Missing swatch styles');
+  assert.match(css, /\.zt-size/, 'Missing size chip styles');
+  assert.match(css, /\.zt-bundle/, 'Missing bundle styles');
+});

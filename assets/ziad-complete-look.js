@@ -8,22 +8,38 @@ if (!customElements.get('ziad-complete-look')) {
       this.message = this.querySelector('[data-look-message]');
       this.cartLink = this.querySelector('[data-look-cart]');
       this.viewButton = this.querySelector('[data-look-view]');
+      this.bundleEl = this.querySelector('[data-look-bundle]');
       this.money = new Intl.NumberFormat(document.documentElement.lang || 'en', {
         style: 'currency',
         currency: this.dataset.currency,
       });
+      this.sizeSync = this.dataset.sizeSync === 'true';
       this.pieces = [...this.querySelectorAll('[data-look-piece]')].map((card) => {
         const select = card.querySelector('[data-look-select]');
         const image = card.querySelector('[data-look-image-link] img:not(.zt-outfit-piece__alternate)');
         const options = select ? [...select.options].slice(1) : [];
-        return { card, select, image, options, src: image?.getAttribute('src'), srcset: image?.getAttribute('srcset') };
+        const swatches = [...card.querySelectorAll('[data-look-swatch]')];
+        const sizes = [...card.querySelectorAll('[data-look-size]')];
+        const include = card.querySelector('[data-look-include]');
+        return {
+          card, select, image, options, swatches, sizes, include,
+          src: image?.getAttribute('src'), srcset: image?.getAttribute('srcset'),
+          currentColour: null, currentSize: null, currentVariant: null,
+        };
       });
+
       this.pieces.forEach(({ card, select, options }) => {
         if (!select) return;
         select.hidden = false;
         card.querySelector('[data-look-pick]').hidden = false;
         if (options.length === 1) select.value = options[0].value;
       });
+
+      // Initial colour + size from PDP
+      this.updateColour(this.dataset.colour);
+      if (this.sizeSync && this.dataset.size) {
+        this.updateSize(this.dataset.size);
+      }
 
       const productInfo = document.querySelector('product-info.okanosh-pdp');
       if (productInfo?.dataset.productId === this.dataset.productId) {
@@ -32,7 +48,9 @@ if (!customElements.get('ziad-complete-look')) {
         this.unsubscribe = subscribe(PUB_SUB_EVENTS.variantChange, ({ data }) => {
           if (data.sectionId !== productInfo.dataset.section) return;
           const colour = data.variant?.options?.[Number(this.dataset.colourIndex)] || '';
+          const size = data.variant?.options?.[Number(this.dataset.sizeIndex)] || '';
           this.updateColour(colour);
+          if (this.sizeSync && size) this.updateSize(size);
           const thumbnail = this.querySelector('.zt-outfit__anchor img');
           if (thumbnail && data.variant?.featured_image?.src) {
             thumbnail.removeAttribute('srcset');
@@ -51,6 +69,24 @@ if (!customElements.get('ziad-complete-look')) {
         this.updateTotal();
       }, { signal });
 
+      // Colour swatch clicks
+      this.addEventListener('click', (event) => {
+        const swatch = event.target.closest('[data-look-swatch]');
+        if (swatch) {
+          event.preventDefault();
+          const piece = this.pieces.find(({ card }) => card.contains(swatch));
+          if (piece) this.selectColour(piece, swatch.dataset.value, swatch.dataset.variantId);
+          return;
+        }
+        const size = event.target.closest('[data-look-size]');
+        if (size) {
+          event.preventDefault();
+          const piece = this.pieces.find(({ card }) => card.contains(size));
+          if (piece) this.selectSize(piece, size.dataset.value, size.dataset.variantId);
+          return;
+        }
+      }, { signal });
+
       this.viewButton.addEventListener('click', () => {
         const alternate = this.viewButton.getAttribute('aria-pressed') !== 'true';
         this.viewButton.setAttribute('aria-pressed', String(alternate));
@@ -58,7 +94,8 @@ if (!customElements.get('ziad-complete-look')) {
       }, { signal });
       this.querySelector('[data-look-summary]').hidden = !this.pieces.some(({ select }) => select);
       this.addButton.addEventListener('click', () => this.addPieces(), { signal });
-      this.updateColour(this.dataset.colour);
+      this.updateView();
+      this.updateTotal();
     }
 
     disconnectedCallback() {
@@ -77,11 +114,48 @@ if (!customElements.get('ziad-complete-look')) {
         const others = piece.options.filter((option) => !same(option));
         piece.select.append(...matches, ...others);
         piece.select.value = chosen;
-        piece.suggested = matches[0];
+        piece.currentColour = this.colour;
         this.updatePiece(piece);
       });
       this.updateView();
       this.updateTotal();
+    }
+
+    updateSize(size) {
+      this.size = size.trim();
+      this.pieces.forEach((piece) => {
+        if (!piece.select) return;
+        const chosen = piece.select.value;
+        const same = (option) => this.size && option.dataset.size.trim() === this.size;
+        const matches = piece.options.filter(same);
+        const others = piece.options.filter((option) => !same(option));
+        piece.select.append(...matches, ...others);
+        piece.select.value = chosen;
+        piece.currentSize = this.size;
+        this.updatePiece(piece);
+      });
+      this.updateView();
+      this.updateTotal();
+    }
+
+    selectColour(piece, colour, variantId) {
+      piece.currentColour = colour.trim().toLowerCase();
+      const option = piece.options.find((o) => o.dataset.colour.trim().toLowerCase() === piece.currentColour && (!variantId || o.value === variantId));
+      if (option) {
+        piece.select.value = option.value;
+        piece.select.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      this.updatePiece(piece);
+    }
+
+    selectSize(piece, size, variantId) {
+      piece.currentSize = size.trim();
+      const option = piece.options.find((o) => o.dataset.size.trim() === piece.currentSize && (!variantId || o.value === variantId));
+      if (option) {
+        piece.select.value = option.value;
+        piece.select.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      this.updatePiece(piece);
     }
 
     updateView() {
@@ -90,12 +164,24 @@ if (!customElements.get('ziad-complete-look')) {
         this.viewButton.setAttribute('aria-pressed', 'false');
         this.classList.remove('zt-outfit--alternate');
       }
+
+      // Swatch / size active states
+      this.pieces.forEach((piece) => {
+        piece.swatches.forEach((s) => {
+          const match = piece.currentColour && s.dataset.value.trim().toLowerCase() === piece.currentColour;
+          s.setAttribute('data-selected', match ? 'true' : 'false');
+        });
+        piece.sizes.forEach((s) => {
+          const match = piece.currentSize && s.dataset.value.trim() === piece.currentSize;
+          s.setAttribute('data-selected', match ? 'true' : 'false');
+        });
+      });
     }
 
     updatePiece(piece) {
       const { card, select, image, src, srcset } = piece;
       const selection = select.value ? select.selectedOptions[0] : null;
-      const preview = selection || piece.suggested;
+      const preview = selection || piece.options[0];
       const include = card.querySelector('[data-look-include]');
       include.disabled = !selection;
       if (!selection) include.checked = false;
@@ -120,6 +206,22 @@ if (!customElements.get('ziad-complete-look')) {
         if (srcset) image.setAttribute('srcset', srcset);
       }
       card.classList.toggle('zt-outfit-piece--variant-image', Boolean(variantImage && variantImage !== src));
+
+      // Stock badge
+      const stockEl = card.querySelector('[data-look-stock]');
+      if (stockEl && selection) {
+        const stock = Number(selection.dataset.stock || 0);
+        if (stock === 0) {
+          stockEl.className = 'zt-stock zt-stock--out';
+          stockEl.textContent = 'Out of stock';
+        } else if (stock <= 2) {
+          stockEl.className = 'zt-stock zt-stock--low';
+          stockEl.textContent = `Low stock: ${stock} left`;
+        } else {
+          stockEl.className = 'zt-stock zt-stock--ok';
+          stockEl.textContent = 'In stock';
+        }
+      }
     }
 
     selections() {
@@ -133,9 +235,18 @@ if (!customElements.get('ziad-complete-look')) {
       const selected = this.selections();
       const count = selected.length;
       const amount = selected.reduce((total, option) => total + Number(option.dataset.amount), 0);
-      this.querySelector('[data-look-count]').textContent = count ? `${count} ${count === 1 ? 'piece' : 'pieces'} selected` : 'Choose a piece';
-      this.querySelector('[data-look-total]').textContent = count ? this.money.format(amount / 100) : '';
+      const countEl = this.querySelector('[data-look-count]');
+      const totalEl = this.querySelector('[data-look-total]');
+      countEl.textContent = count ? `${count} ${count === 1 ? 'piece' : 'pieces'} selected` : 'Choose a piece';
+      totalEl.textContent = count ? this.money.format(amount / 100) : '';
       this.addButton.disabled = !count || Boolean(this.adding);
+
+      // Bundle discount text
+      if (this.bundleEl && count >= 2) {
+        this.bundleEl.hidden = false;
+      } else if (this.bundleEl) {
+        this.bundleEl.hidden = true;
+      }
     }
 
     async addPieces() {

@@ -1,28 +1,46 @@
 {%- liquid
   assign anchor = product.selected_or_first_available_variant
   assign anchor_colour_index = -1
+  assign main_size_index = -1
+  assign main_size = ''
   for option in product.options_with_values
     assign option_name = option.name | downcase
     if option_name == 'color' or option_name == 'colour'
       assign anchor_colour_index = forloop.index0
-      break
+    elsif option_name == 'size'
+      assign main_size_index = forloop.index0
     endif
   endfor
   assign anchor_colour = ''
   if anchor_colour_index >= 0
     assign anchor_colour = anchor.options[anchor_colour_index]
   endif
+  if main_size_index >= 0
+    assign main_size = anchor.options[main_size_index]
+  endif
   assign shown = 0
   assign seen_ids = product.id | prepend: ',' | append: ','
+  assign limit = section.settings.product_limit | default: 3 | plus: 0
 -%}
+
 {%- capture cards -%}
   {%- for piece in look_products -%}
-    {%- if shown >= section.settings.product_limit -%}{% break %}{%- endif -%}
+    {%- if shown >= limit -%}{% break %}{%- endif -%}
     {%- assign piece_key = piece.id | prepend: ',' | append: ',' -%}
-    {%- if seen_ids contains piece_key or piece.available == false -%}{% continue %}{%- endif -%}
+    {%- if seen_ids contains piece_key or piece.available == false -%}{% continue -%}
+    {%- endif -%}
     {%- assign seen_ids = seen_ids | append: piece.id | append: ',' -%}
     {%- assign shown = shown | plus: 1 -%}
-    {% render 'ziad-complete-look-piece', piece: piece, section_id: section.id %}
+    {% render 'ziad-complete-look-piece',
+      piece: piece,
+      section_id: section.id,
+      anchor_colour: anchor_colour,
+      main_size: main_size,
+      bundle_discount: bundle_discount,
+      size_sync: size_sync,
+      show_stock: show_stock,
+      currency: currency
+    %}
   {%- endfor -%}
 {%- endcapture -%}
 {%- if shown > 0 -%}
@@ -31,10 +49,14 @@
     id="CompleteTheLook-{{ section.id }}"
     data-product-id="{{ product.id }}"
     data-colour-index="{{ anchor_colour_index }}"
+    data-size-index="{{ main_size_index }}"
     data-colour="{{ anchor_colour | escape }}"
+    data-size="{{ main_size | escape }}"
     data-currency="{{ currency }}"
     data-add-url="{{ cart_add_url }}"
     data-cart-url="{{ cart_url }}"
+    data-bundle-discount="{{ bundle_discount | escape }}"
+    data-size-sync="{{ size_sync }}"
     role="region"
     aria-labelledby="OutfitTitle-{{ section.id }}"
   >
@@ -58,12 +80,18 @@
       <div class="zt-outfit__shop">
         <div class="zt-outfit__cards">{{ cards }}</div>
         <div class="zt-outfit__summary" data-look-summary hidden>
+          {%- if bundle_discount != blank -%}
+            <div class="zt-bundle" data-look-bundle>
+              <svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M7 10.5V3.5M10.5 7H3.5"/></svg>
+              <span>{{ bundle_discount }}</span>
+            </div>
+          {%- endif -%}
           <div role="status" class="zt-outfit__total" aria-live="polite">
             <span data-look-count>Choose a piece</span>
             <strong data-look-total></strong>
           </div>
           <button type="button" class="zt-outfit__add" data-look-add disabled>
-            <span>Add selected pieces</span>
+            <span>Add outfit to cart</span>
             <span aria-hidden="true">{{ 'icon-arrow.svg' | inline_asset_content }}</span>
           </button>
           <p data-look-message role="alert" hidden></p>
