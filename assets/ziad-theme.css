@@ -426,6 +426,27 @@ ziad-wishlist-drawer { display: block; }
 .zt-product-edit__heading-accent { font-style: italic; }
 .zt-product-edit .zt-display { font-size: clamp(3.6rem, 5vw, 7.2rem); }
 .zt-product-edit .zt-wishlist-button--card { display: none; }
+
+/* Product edit hero + piece strip layout. */
+.zt-product-edit__header { display: flex; flex-direction: column; gap: .8rem; margin-bottom: 2.6rem; }
+.zt-product-edit__subtitle { margin: 0; color: rgba(var(--color-foreground), .65); font-size: 1.4rem; }
+.zt-product-edit__hero-grid { display: grid; gap: clamp(2rem, 4vw, 5.2rem); align-items: center; margin-bottom: clamp(4rem, 6vw, 7rem); }
+@media screen and (min-width: 990px) {
+  .zt-product-edit__hero-grid { grid-template-columns: minmax(0, 1fr) minmax(34rem, 1.4fr); }
+}
+.zt-product-edit__hero-media { position: relative; overflow: hidden; background: var(--ziad-detail); aspect-ratio: 4 / 5; max-height: 72rem; }
+.zt-product-edit__hero-media > img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+.zt-product-edit__hero-copy { min-width: 0; }
+.zt-product-edit__hero-title { margin: 0 0 1.2rem; font-family: var(--font-heading-family); font-size: clamp(2.6rem, 4vw, 5.2rem); font-weight: 400; line-height: 1; letter-spacing: -.02em; }
+.zt-product-edit__hero-title a { color: inherit; text-decoration: none; }
+.zt-product-edit__hero-title a:hover { color: var(--ziad-accent); }
+.zt-product-edit__hero-details { margin: 0 0 1.2rem; color: rgba(var(--color-foreground), .65); font-size: 1.3rem; }
+.zt-product-edit__hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+.zt-product-edit__wishlist { display: inline-flex; align-items: center; justify-content: center; width: 4.4rem; height: 4.4rem; padding: 0; border: 1px solid var(--ziad-detail); border-radius: 0; background: var(--ziad-background); color: var(--ziad-ink); cursor: pointer; }
+.zt-product-edit__wishlist:hover { border-color: var(--ziad-ink); }
+.zt-product-edit__quick-add { flex: 1 1 auto; min-width: 0; }
+.zt-product-edit__pieces-heading { margin: 0 0 2rem; font-size: 1.1rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.zt-product-edit__piece { min-width: 0; }
 @media screen and (max-width: 749px) {
   .zt-product-edit .zt-product-edit__grid { row-gap: 1.4rem; }
   .zt-product-edit .quick-add,

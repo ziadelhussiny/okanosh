@@ -128,12 +128,12 @@
         "eyebrow": "FALL / WINTER 2027",
         "heading": "The FW27 edit.",
         "heading_accent": "",
+        "subtitle": "Crisp linen in deep red, sculpted zip knits and warm neutrals — the pieces defining the season.",
         "collection": "fw-27",
-        "products_to_show": 8,
+        "products_to_show": 6,
         "show_style_details": true,
-        "enable_view_toggle": true,
+        "enable_view_toggle": false,
         "quick_add": "standard",
-        "view_all_label": "View all pieces",
         "color_scheme": "scheme-1"
       }
     },
