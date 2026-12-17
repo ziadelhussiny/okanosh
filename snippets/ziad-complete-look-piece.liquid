@@ -1,62 +1,60 @@
-{%- liquid
-  assign colour_index = -1
-  assign size_index = -1
-  for option in piece.options_with_values
-    assign option_name = option.name | downcase
-    if option_name == 'color' or option_name == 'colour'
-      assign colour_index = forloop.index0
-    elsif option_name == 'size'
-      assign size_index = forloop.index0
-    endif
-  endfor
-  assign primary_image = piece.featured_image
-  assign alternate_image = piece.images[1]
-  assign piece_select_id = 'LookVariant-' | append: section_id | append: '-' | append: piece.id
-  assign available_variants = ''
-  assign variant_count = 0
-  {%- unless piece.requires_selling_plan -%}
-    {%- for variant in piece.variants -%}
-      {%- assign minimum = variant.quantity_rule.min | default: 1 -%}
-      {%- if variant.available and minimum == 1 and variant.requires_selling_plan != true -%}
-        {%- assign variant_count = variant_count | plus: 1 -%}
-        {%- assign variant_colour = '' -%}
-        {%- assign variant_size = '' -%}
-        {%- assign swatch_value = '' -%}
-        {%- if colour_index >= 0 -%}{%- assign variant_colour = variant.options[colour_index] -%}{%- endif -%}
-        {%- if size_index >= 0 -%}{%- assign variant_size = variant.options[size_index] -%}{%- endif -%}
-        {%- if colour_index >= 0 -%}
-          {%- for opt in piece.options_with_values -%}
-            {%- assign opt_name = opt.name | downcase -%}
-            {%- if opt_name == 'color' or opt_name == 'colour' -%}
-              {%- for val in opt.values -%}
-                {%- if val.value == variant_colour -%}
-                  {%- if val.swatch.color -%}
-                    {%- assign swatch_value = 'rgb(' | append: val.swatch.color.rgb | append: ')' -%}
-                  {%- elsif val.swatch.image -%}
-                    {%- assign swatch_value = 'url(' | append: (val.swatch.image | image_url: width: 40) | append: ')' -%}
-                  {%- endif -%}
-                  {%- break -%}
+{%- assign colour_index = -1 -%}
+{%- assign size_index = -1 -%}
+{%- for option in piece.options_with_values -%}
+  {%- assign option_name = option.name | downcase -%}
+  {%- if option_name == 'color' or option_name == 'colour' -%}
+    {%- assign colour_index = forloop.index0 -%}
+  {%- elsif option_name == 'size' -%}
+    {%- assign size_index = forloop.index0 -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- assign primary_image = piece.featured_image -%}
+{%- assign alternate_image = piece.images[1] -%}
+{%- assign piece_select_id = 'LookVariant-' | append: section_id | append: '-' | append: piece.id -%}
+{%- assign available_variants = '' -%}
+{%- assign variant_count = 0 -%}
+{%- unless piece.requires_selling_plan -%}
+  {%- for variant in piece.variants -%}
+    {%- assign minimum = variant.quantity_rule.min | default: 1 -%}
+    {%- if variant.available and minimum == 1 and variant.requires_selling_plan != true -%}
+      {%- assign variant_count = variant_count | plus: 1 -%}
+      {%- assign variant_colour = '' -%}
+      {%- assign variant_size = '' -%}
+      {%- assign swatch_value = '' -%}
+      {%- if colour_index >= 0 -%}{%- assign variant_colour = variant.options[colour_index] -%}{%- endif -%}
+      {%- if size_index >= 0 -%}{%- assign variant_size = variant.options[size_index] -%}{%- endif -%}
+      {%- if colour_index >= 0 -%}
+        {%- for opt in piece.options_with_values -%}
+          {%- assign opt_name = opt.name | downcase -%}
+          {%- if opt_name == 'color' or opt_name == 'colour' -%}
+            {%- for val in opt.values -%}
+              {%- if val.value == variant_colour -%}
+                {%- if val.swatch.color -%}
+                  {%- assign swatch_value = 'rgb(' | append: val.swatch.color.rgb | append: ')' -%}
+                {%- elsif val.swatch.image -%}
+                  {%- assign swatch_value = 'url(' | append: (val.swatch.image | image_url: width: 40) | append: ')' -%}
                 {%- endif -%}
-              {%- endfor -%}
-            {%- endif -%}
-          {%- endfor -%}
-        {%- endif -%}
-        {%- if variant_count == 1 and colour_index >= 0 -%}{%- assign piece_colour = variant_colour -%}{%- endif -%}
-        <option value="{{ variant.id }}"
-          data-amount="{{ variant.price }}"
-          data-money="{{ variant.price | money | escape }}"
-          data-colour="{{ variant_colour | escape }}"
-          data-size="{{ variant_size | escape }}"
-          data-url="{{ variant.url | escape }}"
-          data-stock="{{ variant.inventory_quantity }}"
-          data-swatch="{{ swatch_value | escape }}"
-          {%- if variant.featured_image != blank %}data-image="{{ variant.featured_image | image_url: width: 520 }}"{% endif %}>
-          {% if piece.has_only_default_variant %}One size{% else %}{{ variant.title | escape }}{% endif %}
-        </option>
+                {%- break -%}
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endif -%}
+        {%- endfor -%}
       {%- endif -%}
-    {%- endfor -%}
-  {%- endunless -%}
--%}
+      {%- if variant_count == 1 and colour_index >= 0 -%}{%- assign piece_colour = variant_colour -%}{%- endif -%}
+      <option value="{{ variant.id }}"
+        data-amount="{{ variant.price }}"
+        data-money="{{ variant.price | money | escape }}"
+        data-colour="{{ variant_colour | escape }}"
+        data-size="{{ variant_size | escape }}"
+        data-url="{{ variant.url | escape }}"
+        data-stock="{{ variant.inventory_quantity }}"
+        data-swatch="{{ swatch_value | escape }}"
+        {%- if variant.featured_image != blank %}data-image="{{ variant.featured_image | image_url: width: 520 }}"{% endif %}>
+        {% if piece.has_only_default_variant %}One size{% else %}{{ variant.title | escape }}{% endif %}
+      </option>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endunless -%}
 <article class="zt-outfit-piece" data-look-piece>
   <a class="zt-outfit-piece__image" href="{{ piece.url }}" tabindex="-1" aria-hidden="true" data-look-image-link>
     {%- if primary_image != blank -%}

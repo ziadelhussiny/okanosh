@@ -24,84 +24,84 @@
   assign matched_products = '' | split: ''
   assign compatible_handles = '' | split: ''
 
-  {%- for coll in main_collections -%}
-    {%- assign coll_handle = coll | downcase -%}
-    {%- if coll_handle contains 'knit' or coll_handle contains 'top' or coll_handle contains 'shirt' -%}
-      {%- assign compatible_handles = compatible_handles | push: 'pants' | push: 'jackets' -%}
-    {%- elsif coll_handle contains 'pant' or coll_handle contains 'denim' or coll_handle contains 'trouser' -%}
-      {%- assign compatible_handles = compatible_handles | push: 'knitwear' | push: 'shirts' | push: 'jackets' -%}
-    {%- elsif coll_handle contains 'jacket' or coll_handle contains 'outer' -%}
-      {%- assign compatible_handles = compatible_handles | push: 'knitwear' | push: 'tops' | push: 'pants' -%}
-    {%- elsif coll_handle contains 'dress' -%}
-      {%- assign compatible_handles = compatible_handles | push: 'jackets' | push: 'knitwear' -%}
-    {%- elsif coll_handle contains 'set' or coll_handle contains 'coord' -%}
-      {%- assign compatible_handles = compatible_handles | push: 'jackets' | push: 'knitwear' -%}
-    {%- endif -%}
-  {%- endfor -%}
+  for coll in main_collections
+    assign coll_handle = coll | downcase
+    if coll_handle contains 'knit' or coll_handle contains 'top' or coll_handle contains 'shirt'
+      assign compatible_handles = compatible_handles | push: 'pants' | push: 'jackets'
+    elsif coll_handle contains 'pant' or coll_handle contains 'denim' or coll_handle contains 'trouser'
+      assign compatible_handles = compatible_handles | push: 'knitwear' | push: 'shirts' | push: 'jackets'
+    elsif coll_handle contains 'jacket' or coll_handle contains 'outer'
+      assign compatible_handles = compatible_handles | push: 'knitwear' | push: 'tops' | push: 'pants'
+    elsif coll_handle contains 'dress'
+      assign compatible_handles = compatible_handles | push: 'jackets' | push: 'knitwear'
+    elsif coll_handle contains 'set' or coll_handle contains 'coord'
+      assign compatible_handles = compatible_handles | push: 'jackets' | push: 'knitwear'
+    endif
+  endfor
 
-  {%- assign compatible_handles = compatible_handles | uniq -%}
+  assign compatible_handles = compatible_handles | uniq
 
   assign look_products = product.metafields.custom.complete_the_look.value
 
-  {%- if look_products == blank -%}
+  if look_products == blank
     assign use_recommendations = true
     assign fallback_collection = section.settings.fallback_collection
-    {%- if fallback_collection == blank -%}
-      {%- assign collection_handles = product.collections | map: 'handle' | join: ',' -%}
-      {%- if collection_handles contains 'pants' or collection_handles contains 'trouser' or collection_handles contains 'denim' -%}
-        {%- assign fallback_collection = collections['knitwear'] -%}
-      {%- elsif collection_handles contains 'dress' or collection_handles contains 'lounge' -%}
-        {%- assign fallback_collection = collections['jackets'] -%}
-      {%- elsif collection_handles contains 'knit' or collection_handles contains 'top' -%}
-        {%- assign fallback_collection = collections['pants'] -%}
-      {%- else -%}
-        {%- assign fallback_collection = collections.all -%}
-      {%- endif -%}
-    {%- endif -%}
-    {%- if fallback_collection != blank -%}
+    if fallback_collection == blank
+      assign collection_handles = product.collections | map: 'handle' | join: ','
+      if collection_handles contains 'pants' or collection_handles contains 'trouser' or collection_handles contains 'denim'
+        assign fallback_collection = collections['knitwear']
+      elsif collection_handles contains 'dress' or collection_handles contains 'lounge'
+        assign fallback_collection = collections['jackets']
+      elsif collection_handles contains 'knit' or collection_handles contains 'top'
+        assign fallback_collection = collections['pants']
+      else
+        assign fallback_collection = collections.all
+      endif
+    endif
+    if fallback_collection != blank
       assign look_products = fallback_collection.products
-    {%- endif -%}
-  {%- endif -%}
+    endif
+  endif
 
-  {%- if look_products != blank -%}
-    {%- for piece in look_products -%}
-      {%- assign piece_collections = piece.collections | map: 'handle' | join: ',' | downcase -%}
-      {%- assign is_compatible = false -%}
-      {%- for handle in compatible_handles -%}
-        {%- if piece_collections contains handle -%}
-          {%- assign is_compatible = true -%}
-        {%- endif -%}
-      {%- endfor -%}
-      {%- assign color_match = true -%}
-      {%- if section.settings.match_by_color != 'false' and main_color != blank -%}
-        {%- assign color_match = false -%}
-        {%- for variant in piece.variants -%}
-          {%- assign piece_color_index = -1 -%}
-          {%- for p_opt in piece.options_with_values -%}
-            {%- assign p_opt_name = p_opt.name | downcase -%}
-            {%- if p_opt_name == 'color' or p_opt_name == 'colour' -%}
-              {%- assign piece_color_index = forloop.index0 -%}
-              {%- break -%}
-            {%- endif -%}
-          {%- endfor -%}
-          {%- if piece_color_index >= 0 -%}
-            {%- assign variant_color = variant.options[piece_color_index] | downcase -%}
-            {%- if variant_color == main_color | downcase -%}
-              {%- assign color_match = true -%}
-            {%- endif -%}
-          {%- endif -%}
-        {%- endfor -%}
-      {%- endif -%}
-      {%- if is_compatible and color_match -%}
-        {%- assign matched_products = matched_products | push: piece -%}
-      {%- endif -%}
-    {%- endfor -%}
-  {%- endif -%}
+  if look_products != blank
+    for piece in look_products
+      assign piece_collections = piece.collections | map: 'handle' | join: ',' | downcase
+      assign is_compatible = false
+      for handle in compatible_handles
+        if piece_collections contains handle
+          assign is_compatible = true
+        endif
+      endfor
+      assign color_match = true
+      if section.settings.match_by_color != 'false' and main_color != blank
+        assign color_match = false
+        for variant in piece.variants
+          assign piece_color_index = -1
+          for p_opt in piece.options_with_values
+            assign p_opt_name = p_opt.name | downcase
+            if p_opt_name == 'color' or p_opt_name == 'colour'
+              assign piece_color_index = forloop.index0
+              break
+            endif
+          endfor
+          if piece_color_index >= 0
+            assign variant_color = variant.options[piece_color_index] | downcase
+            if variant_color == main_color | downcase
+              assign color_match = true
+            endif
+          endif
+        endfor
+      endif
+      if is_compatible and color_match
+        assign matched_products = matched_products | push: piece
+      endif
+    endfor
+  endif
 
-  {%- assign final_products = matched_products -%}
-  {%- if final_products.size == 0 -%}
-    {%- assign final_products = look_products -%}
-  {%- endif -%}
+  assign final_products = matched_products
+  if final_products.size == 0
+    assign final_products = look_products
+  endif
 
   assign product_limit = section.settings.product_limit | default: 3 | plus: 0
   assign bundle_discount = section.settings.bundle_discount | default: ''
