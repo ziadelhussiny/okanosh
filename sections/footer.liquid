@@ -1,317 +1,412 @@
-{% comment %}theme-check-disable UndefinedObject{% endcomment %}
-{{ 'section-footer.css' | asset_url | stylesheet_tag }}
-{{ 'component-newsletter.css' | asset_url | stylesheet_tag }}
-{{ 'component-list-menu.css' | asset_url | stylesheet_tag }}
-{{ 'component-list-payment.css' | asset_url | stylesheet_tag }}
 {{ 'component-list-social.css' | asset_url | stylesheet_tag }}
+{{ 'component-list-payment.css' | asset_url | stylesheet_tag }}
+{{ 'component-localization-form.css' | asset_url | stylesheet_tag }}
+{{ 'ziad-footer.css' | asset_url | stylesheet_tag }}
 
 {%- style -%}
-  .footer {
-    margin-top: {{ section.settings.margin_top | times: 0.75 | round: 0 }}px;
-  }
-
-  .section-{{ section.id }}-padding {
-    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
-    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
-  }
-
-  @media screen and (min-width: 750px) {
-    .footer {
-      margin-top: {{ section.settings.margin_top }}px;
-    }
-
-    .section-{{ section.id }}-padding {
-      padding-top: {{ section.settings.padding_top }}px;
-      padding-bottom: {{ section.settings.padding_bottom }}px;
-    }
+  #shopify-section-{{ section.id }} .zf {
+    --zf-pad-top: {{ section.settings.padding_top | default: 24 }}px;
+    --zf-pad-bottom: {{ section.settings.padding_bottom | default: 28 }}px;
+    margin-top: {{ section.settings.margin_top | default: 0 }}px;
   }
 {%- endstyle -%}
 
-<footer class="footer color-{{ section.settings.color_scheme }} gradient section-{{ section.id }}-padding">
-  {%- liquid
-    assign has_social_icons = true
-    if settings.social_facebook_link == blank and settings.social_instagram_link == blank and settings.social_youtube_link == blank and settings.social_tiktok_link == blank and settings.social_twitter_link == blank and settings.social_pinterest_link == blank and settings.social_snapchat_link == blank and settings.social_tumblr_link == blank and settings.social_vimeo_link == blank
-      assign has_social_icons = false
-    endif
+{%- liquid
+  assign has_social_icons = true
+  if settings.social_facebook_link == blank and settings.social_instagram_link == blank and settings.social_youtube_link == blank and settings.social_tiktok_link == blank and settings.social_twitter_link == blank and settings.social_pinterest_link == blank and settings.social_snapchat_link == blank and settings.social_tumblr_link == blank and settings.social_vimeo_link == blank
+    assign has_social_icons = false
+  endif
 
-    if settings.brand_image == blank and settings.brand_headline == blank and settings.brand_description == blank
-      assign brand_empty = true
-    endif
+  assign newsletter_heading = section.settings.newsletter_heading | default: 'Join the Okanosh List'
+  assign newsletter_heading_plain = newsletter_heading | strip_html | strip
+  assign newsletter_eyebrow = section.settings.newsletter_eyebrow | default: 'The Okanosh list'
+  assign newsletter_text = section.settings.newsletter_text | default: 'Private previews, new arrivals and notes from Cairo.'
+  assign brand_eyebrow = section.settings.brand_eyebrow | default: 'The house'
+  assign brand_tagline = section.settings.brand_tagline | default: 'Clothes define. <em>Clothes talk.</em>'
+  assign brand_description = section.settings.brand_description | default: 'Contemporary Egyptian womenswear for the young, confident and expressive woman.'
+  assign contact_email = section.settings.contact_email | default: 'Okanosh.eg@gmail.com'
+  assign contact_heading = section.settings.contact_heading | default: 'Contact'
+  assign contact_location = section.settings.contact_location | default: 'Cairo, Egypt'
+  assign contact_note = section.settings.contact_note | default: 'Worldwide shipping'
+  assign social_heading = section.settings.social_heading | default: 'Follow'
+  assign bottom_note = section.settings.bottom_note | default: 'Cairo, Egypt · Worldwide shipping'
+  assign stage_note = section.settings.stage_note | default: 'Cairo · Egypt'
+  assign season_note = section.settings.season_note | default: 'FW27'
+  assign wordmark = section.settings.wordmark | default: 'Okanosh'
 
-    if section.blocks.size == 1 and section.blocks[0].type == 'brand_information' and brand_empty and has_social_icons == false and section.settings.newsletter_enable == false and section.settings.enable_follow_on_shop == false
-      assign only_empty_brand = true
-    endif
-  -%}
-  {%- if section.blocks.size > 0
-    or section.settings.newsletter_enable
-    or section.settings.show_social
-    and has_social_icons == true
-    or section.settings.enable_follow_on_shop
-  -%}
-    {%- unless only_empty_brand -%}
-      <div class="footer__content-top page-width">
-        {%- if section.blocks.size > 0 -%}
-          {%- liquid
-            if section.blocks.size == 9
-              assign footer_grid_class = 'grid--3-col-tablet'
-            elsif section.blocks.size > 6
-              assign footer_grid_class = 'grid--4-col-desktop'
-            elsif section.blocks.size > 4
-              assign footer_grid_class = 'grid--3-col-tablet'
-            endif
-          -%}
-          <div
-            class="footer__blocks-wrapper grid grid--1-col grid--2-col grid--4-col-tablet {{ footer_grid_class }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
-            {% if settings.animations_reveal_on_scroll %}
-              data-cascade
-            {% endif %}
-          >
-            {%- for block in section.blocks -%}
-              <div
-                class="footer-block grid__item{% if block.type == 'link_list' %} footer-block--menu{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
-                {{ block.shopify_attributes }}
-                {% if settings.animations_reveal_on_scroll %}
-                  data-cascade
-                  style="--animation-order: {{ forloop.index }};"
-                {% endif %}
-              >
-                {%- if block.settings.heading != blank -%}
-                  <h2 class="footer-block__heading inline-richtext">{{- block.settings.heading -}}</h2>
-                {%- endif -%}
+  assign has_blocks = false
+  if section.blocks.size > 0
+    assign has_blocks = true
+  endif
 
-                {%- case block.type -%}
-                  {%- when '@app' -%}
-                    {% render block %}
-                  {%- when 'text' -%}
-                    <div class="footer-block__details-content rte">
-                      {{ block.settings.subtext }}
-                    </div>
-                  {%- when 'link_list' -%}
-                    {%- if block.settings.menu != blank and block.settings.menu.links.size > 0 -%}
-                      <ul class="footer-block__details-content list-unstyled">
-                        {%- for link in block.settings.menu.links -%}
-                          <li>
-                            <a
-                              href="{{ link.url }}"
-                              class="link link--text list-menu__item list-menu__item--link{% if link.active %} list-menu__item--active{% endif %}"
-                            >
-                              {{ link.title | escape }}
-                            </a>
-                          </li>
-                        {%- endfor -%}
-                      </ul>
-                    {%- elsif block.settings.heading contains 'Customer' -%}
-                      {%- liquid
-                        assign refund_url = shop.refund_policy.url | default: '/policies/refund-policy'
-                        assign shipping_url = shop.shipping_policy.url | default: '/policies/shipping-policy'
-                        assign privacy_url = shop.privacy_policy.url | default: '/policies/privacy-policy'
-                        assign terms_url = shop.terms_of_service.url | default: '/policies/terms-of-service'
-                      -%}
-                      <ul class="footer-block__details-content list-unstyled">
-                        <li><a href="/pages/about-us" class="link link--text list-menu__item list-menu__item--link">About Us</a></li>
-                        <li><a href="/pages/return-exchange-form" class="link link--text list-menu__item list-menu__item--link">Start a Return or Exchange</a></li>
-                        <li><a href="{{ refund_url }}" class="link link--text list-menu__item list-menu__item--link">Return & Exchange Policy</a></li>
-                        <li><a href="{{ shipping_url }}" class="link link--text list-menu__item list-menu__item--link">Shipping Policy</a></li>
-                        <li><a href="{{ privacy_url }}" class="link link--text list-menu__item list-menu__item--link">Privacy Policy</a></li>
-                        <li><a href="{{ terms_url }}" class="link link--text list-menu__item list-menu__item--link">Terms of Service</a></li>
-                        <li><a href="{{ pages.contact.url | default: pages['contact-us'].url | default: 'mailto:Okanosh.eg@gmail.com' }}" class="link link--text list-menu__item list-menu__item--link">Contact Us</a></li>
-                      </ul>
-                    {%- else -%}
-                      <ul class="footer-block__details-content list-unstyled">
-                        <li><a href="{{ collections['new-arrivals'].url | default: collections['fw-27'].url | default: '/collections/all?sort_by=created-descending' }}" class="link link--text list-menu__item list-menu__item--link">New Arrivals</a></li>
-                        <li><a href="{{ collections.bestsellers.url | default: '/collections/all?sort_by=best-selling' }}" class="link link--text list-menu__item list-menu__item--link">Bestsellers</a></li>
-                        <li><a href="{{ routes.all_products_collection_url }}" class="link link--text list-menu__item list-menu__item--link">Shop All</a></li>
-                        <li><a href="{{ collections.sets.url | default: '/search?type=product&amp;q=sets' }}" class="link link--text list-menu__item list-menu__item--link">Sets</a></li>
-                        <li><a href="{{ collections['tops-shirts'].url | default: collections.tops.url | default: '/search?type=product&amp;q=tops+OR+shirts' }}" class="link link--text list-menu__item list-menu__item--link">Tops & Shirts</a></li>
-                        <li><a href="{{ collections['pants-dresses'].url | default: '/search?type=product&amp;q=pants+OR+dresses' }}" class="link link--text list-menu__item list-menu__item--link">Pants & Dresses</a></li>
-                        <li><a href="{{ collections.sale.url | default: '/search?type=product&amp;q=sale' }}" class="link link--text list-menu__item list-menu__item--link">Sale</a></li>
-                      </ul>
-                    {%- endif -%}
-                  {%- when 'brand_information' -%}
-                    <div class="footer-block__brand-info">
-                      {%- if settings.brand_image != blank -%}
-                        {%- assign brand_image_height = settings.brand_image_width
-                          | divided_by: settings.brand_image.aspect_ratio
-                        -%}
-                        <div
-                          class="footer-block__image-wrapper"
-                          style="max-width: min(100%, {{ settings.brand_image_width }}px);"
-                        >
-                          {{
-                            settings.brand_image
-                            | image_url: width: 1100
-                            | image_tag:
-                              loading: 'lazy',
-                              widths: '50, 100, 150, 200, 300, 400, 550, 800, 1100',
-                              height: brand_image_height,
-                              width: settings.brand_image_width
-                          }}
-                        </div>
-                      {%- endif -%}
-                      {%- if settings.brand_headline != blank -%}
-                        <h2 class="footer-block__heading rte">{{ settings.brand_headline }}</h2>
-                      {%- endif -%}
-                      {%- if settings.brand_description != blank -%}
-                        <div class="rte">{{ settings.brand_description }}</div>
-                      {%- endif -%}
-                      {%- if block.settings.show_social and has_social_icons -%}
-                        {%- render 'social-icons', class: 'footer__list-social' -%}
-                      {%- endif -%}
-                    </div>
-                  {%- when 'image' -%}
-                    <div class="footer-block__details-content footer-block-image {{ block.settings.alignment }}">
-                      {%- if block.settings.image != blank -%}
-                        {%- assign image_size_2x = block.settings.image_width | times: 2 | at_most: 5760 -%}
-                        <div
-                          class="footer-block__image-wrapper"
-                          style="max-width: min(100%, {{ block.settings.image_width }}px);"
-                        >
-                          <img
-                            srcset="{{ block.settings.image | image_url: width: block.settings.image_width }}, {{ block.settings.image | image_url: width: image_size_2x }} 2x"
-                            src="{{ block.settings.image | image_url: width: 760 }}"
-                            alt="{{ block.settings.image.alt | escape }}"
-                            loading="lazy"
-                            width="{{ block.settings.image.width }}"
-                            height="{{ block.settings.image.height }}"
-                          >
-                        </div>
-                      {%- else -%}
-                        {{ 'image' | placeholder_svg_tag: 'placeholder-svg placeholder' }}
-                      {%- endif -%}
-                    </div>
-                {%- endcase -%}
-              </div>
-            {%- endfor -%}
-          </div>
+  assign has_contact_col = false
+  if contact_email != blank or contact_location != blank or contact_note != blank
+    assign has_contact_col = true
+  endif
+
+  assign has_social_col = false
+  if section.settings.show_social and has_social_icons
+    assign has_social_col = true
+  endif
+
+  assign contact_index = section.blocks.size | plus: 1
+  assign social_index = contact_index
+  if has_contact_col
+    assign social_index = social_index | plus: 1
+  endif
+
+  assign has_index_content = false
+  if has_blocks or has_contact_col or has_social_col
+    assign has_index_content = true
+  endif
+-%}
+
+<footer class="zf{% if section.settings.background_image != blank %} zf--has-image{% endif %}">
+  {%- if section.settings.background_image != blank -%}
+    <img
+      class="zf-bg"
+      src="{{ section.settings.background_image | image_url: width: 2400 }}"
+      srcset="
+        {{ section.settings.background_image | image_url: width: 750 }} 750w,
+        {{ section.settings.background_image | image_url: width: 1100 }} 1100w,
+        {{ section.settings.background_image | image_url: width: 1500 }} 1500w,
+        {{ section.settings.background_image | image_url: width: 2000 }} 2000w,
+        {{ section.settings.background_image | image_url: width: 2400 }} 2400w
+      "
+      sizes="100vw"
+      alt=""
+      width="{{ section.settings.background_image.width }}"
+      height="{{ section.settings.background_image.height }}"
+      loading="lazy"
+      decoding="async"
+      style="object-position: {{ section.settings.image_position | default: 'center 18%' | escape }};"
+    >
+    <div class="zf-bg__veil" aria-hidden="true"></div>
+  {%- endif -%}
+
+  <div class="zf-arch" aria-hidden="true"></div>
+
+  <div class="zf__inner">
+    <div class="zf-top">
+      <a class="zf-logo" href="{{ routes.root_url }}" aria-label="{{ wordmark | escape }}">
+        {{ wordmark | escape }}<span class="zf-logo__dot" aria-hidden="true">.</span>
+      </a>
+
+      <div class="zf-meta" aria-label="Store details">
+        {%- if stage_note != blank -%}
+          <span>{{ stage_note | escape }}</span>
         {%- endif -%}
+        {%- if contact_note != blank -%}
+          <span>{{ contact_note | escape }}</span>
+        {%- endif -%}
+        {%- if season_note != blank -%}
+          <span>{{ season_note | escape }}</span>
+        {%- endif -%}
+      </div>
+    </div>
 
-        <div
-          class="footer-block--newsletter{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
-          {% if settings.animations_reveal_on_scroll %}
-            data-cascade
-          {% endif %}
-        >
-          {%- if section.settings.newsletter_enable -%}
-            <div class="footer-block__newsletter">
-              <h2 class="footer-block__heading">Stay Connected</h2>
-              {%- if section.settings.newsletter_heading != blank -%}
-                <p class="inline-richtext">{{ section.settings.newsletter_heading }}</p>
-              {%- endif -%}
-              {%- form 'customer', id: 'ContactFooter', class: 'footer__newsletter newsletter-form' -%}
-                <input type="hidden" name="contact[tags]" value="newsletter">
-                <div class="newsletter-form__field-wrapper">
-                  <div class="field">
-                    <input
-                      id="NewsletterForm--{{ section.id }}"
-                      type="email"
-                      name="contact[email]"
-                      class="field__input"
-                      value="{{ form.email }}"
-                      aria-required="true"
-                      autocorrect="off"
-                      autocapitalize="off"
-                      autocomplete="email"
-                      {% if form.errors %}
-                        autofocus
-                        aria-invalid="true"
-                        aria-describedby="ContactFooter-error"
-                      {% elsif form.posted_successfully? %}
-                        aria-describedby="ContactFooter-success"
-                      {% endif %}
-                      placeholder="{{ 'newsletter.label' | t }}"
-                      required
-                    >
-                    <label class="field__label" for="NewsletterForm--{{ section.id }}">
-                      {{ 'newsletter.label' | t }}
-                    </label>
-                    <button
-                      type="submit"
-                      class="newsletter-form__button field__button"
-                      name="commit"
-                      id="Subscribe"
-                      aria-label="{{ 'newsletter.button_label' | t }}"
-                    >
-                      <span class="svg-wrapper">
-                        {{- 'icon-arrow.svg' | inline_asset_content -}}
-                      </span>
-                    </button>
-                  </div>
-                  {%- if form.errors -%}
-                    <small class="newsletter-form__message form__message" id="ContactFooter-error">
-                      <span class="svg-wrapper">
-                        {{- 'icon-error.svg' | inline_asset_content -}}
-                      </span>
-                      {{- form.errors.translated_fields.email | capitalize }}
-                      {{ form.errors.messages.email -}}
-                    </small>
-                  {%- endif -%}
-                </div>
-                {%- if form.posted_successfully? -%}
-                  <h3
-                    class="newsletter-form__message newsletter-form__message--success form__message"
-                    id="ContactFooter-success"
-                    tabindex="-1"
-                    autofocus
-                  >
-                    <span class="svg-wrapper">
-                      {{- 'icon-success.svg' | inline_asset_content -}}
-                    </span>
-                    {{- 'newsletter.success' | t }}
-                  </h3>
-                {%- endif -%}
-              {%- endform -%}
+    <div class="zf-head{% unless section.settings.newsletter_enable %} zf-head--single{% endunless %}">
+      <div class="zf-copy">
+        {%- if brand_eyebrow != blank -%}
+          <p class="zf-kicker">{{ brand_eyebrow | escape }}</p>
+        {%- endif -%}
+        {%- if brand_tagline != blank -%}
+          <h2 class="zf-tagline" id="ZfHeading-{{ section.id }}">{{ brand_tagline }}</h2>
+        {%- endif -%}
+        {%- if brand_description != blank -%}
+          <p class="zf-desc">{{ brand_description | escape }}</p>
+        {%- endif -%}
+        {%- if contact_email != blank -%}
+          <a class="zf-mail" href="mailto:{{ contact_email | strip | escape }}">
+            {{ contact_email | escape }}
+            <svg viewBox="0 0 14 10" aria-hidden="true"><path d="M1 5h11M8.5 1.5 12 5l-3.5 3.5"/></svg>
+          </a>
+        {%- endif -%}
+      </div>
+
+      {%- if section.settings.newsletter_enable -%}
+        <div class="zf-news">
+          <div>
+            {%- if newsletter_eyebrow != blank -%}
+              <p class="zf-kicker">{{ newsletter_eyebrow | escape }}</p>
+            {%- endif -%}
+            {%- if newsletter_heading != blank -%}
+              <h2 class="zf-news__heading" id="ZfNewsHeading-{{ section.id }}">{{ newsletter_heading }}</h2>
+            {%- endif -%}
+            {%- if newsletter_text != blank -%}
+              <p class="zf-news__text">{{ newsletter_text | escape }}</p>
+            {%- endif -%}
+          </div>
+
+          {%- form 'customer', id: 'ContactFooter', class: 'zf-form' -%}
+            <input type="hidden" name="contact[tags]" value="newsletter">
+            <div class="zf-form__field">
+              <label class="visually-hidden" for="NewsletterForm--{{ section.id }}">
+                Email address
+              </label>
+              <input
+                id="NewsletterForm--{{ section.id }}"
+                type="email"
+                name="contact[email]"
+                class="zf-form__input"
+                value="{{ form.email }}"
+                aria-required="true"
+                autocorrect="off"
+                autocapitalize="off"
+                autocomplete="email"
+                placeholder="Email address"
+                {% if form.errors %}
+                  autofocus
+                  aria-invalid="true"
+                  aria-describedby="ContactFooter-error"
+                {% elsif form.posted_successfully? %}
+                  aria-describedby="ContactFooter-success"
+                {% endif %}
+                required
+              >
+              <button
+                type="submit"
+                class="zf-form__btn"
+                name="commit"
+                id="Subscribe"
+                aria-label="{{ newsletter_heading_plain | default: 'Join the Okanosh List' | escape }}"
+              >
+                <svg viewBox="0 0 14 10" aria-hidden="true"><path d="M1 5h11M8.5 1.5 12 5l-3.5 3.5"/></svg>
+              </button>
             </div>
-          {%- endif -%}
+
+            {%- if form.errors -%}
+              <p class="zf-form__message zf-form__message--error" id="ContactFooter-error" role="alert">
+                <span class="svg-wrapper">
+                  {{- 'icon-error.svg' | inline_asset_content -}}
+                </span>
+                {{- form.errors.translated_fields.email | capitalize }}
+                {{ form.errors.messages.email -}}
+              </p>
+            {%- endif -%}
+
+            {%- if form.posted_successfully? -%}
+              <p class="zf-form__message zf-form__message--success" id="ContactFooter-success" role="status" tabindex="-1">
+                <span class="svg-wrapper">
+                  {{- 'icon-success.svg' | inline_asset_content -}}
+                </span>
+                {{- 'newsletter.success' | t -}}
+              </p>
+            {%- endif -%}
+
+            <p class="zf-form__note">
+              By joining, you agree to our
+              <a href="{{ shop.privacy_policy.url | default: '/policies/privacy-policy' }}">Privacy Policy</a>.
+            </p>
+          {%- endform -%}
 
           {%- if shop.features.follow_on_shop? and section.settings.enable_follow_on_shop -%}
-            <div class="footer__follow-on-shop">
+            <div class="zf-follow">
               {{ shop | login_button: action: 'follow' }}
             </div>
           {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
 
-          {%- if section.settings.show_social and has_social_icons -%}
-            {%- render 'social-icons', class: 'footer__list-social' -%}
+    {%- if has_index_content -%}
+      <div class="zf-index">
+        {%- if has_blocks -%}
+          {%- for block in section.blocks -%}
+            <div class="zf-col zf-col--{{ block.type | handle }}" {{ block.shopify_attributes }}>
+              {%- case block.type -%}
+                {%- when '@app' -%}
+                  <h3 class="zf-col__heading">
+                    <span>{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</span>
+                    {{ block.settings.heading | default: 'App' }}
+                  </h3>
+                  {% render block %}
+
+                {%- when 'link_list' -%}
+                  {%- if block.settings.heading != blank -%}
+                    <h3 class="zf-col__heading">
+                      <span>{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</span>
+                      {{ block.settings.heading }}
+                    </h3>
+                  {%- endif -%}
+                  {%- if block.settings.menu != blank and block.settings.menu.links.size > 0 -%}
+                    <ul class="zf-list zf-list--split" role="list">
+                      {%- for link in block.settings.menu.links -%}
+                        <li>
+                          <a href="{{ link.url }}"{% if link.active %} aria-current="page"{% endif %}>
+                            {{ link.title | escape }}
+                          </a>
+                        </li>
+                      {%- endfor -%}
+                    </ul>
+                  {%- elsif block.settings.heading contains 'Customer' -%}
+                    <ul class="zf-list zf-list--split" role="list">
+                      <li><a href="/pages/about-us">About Us</a></li>
+                      <li><a href="/pages/return-exchange-form">Start a Return or Exchange</a></li>
+                      <li><a href="{{ shop.refund_policy.url | default: '/policies/refund-policy' }}">Return &amp; Exchange Policy</a></li>
+                      <li><a href="{{ shop.shipping_policy.url | default: '/policies/shipping-policy' }}">Shipping Policy</a></li>
+                      <li><a href="{{ shop.privacy_policy.url | default: '/policies/privacy-policy' }}">Privacy Policy</a></li>
+                      <li><a href="{{ shop.terms_of_service.url | default: '/policies/terms-of-service' }}">Terms of Service</a></li>
+                      <li><a href="{{ pages.contact.url | default: pages['contact-us'].url | default: 'mailto:Okanosh.eg@gmail.com' }}">Contact Us</a></li>
+                    </ul>
+                  {%- else -%}
+                    <ul class="zf-list zf-list--split" role="list">
+                      <li><a href="{{ collections['new-arrivals'].url | default: collections['fw-27'].url | default: '/collections/all?sort_by=created-descending' }}">New Arrivals</a></li>
+                      <li><a href="{{ collections.bestsellers.url | default: '/collections/all?sort_by=best-selling' }}">Bestsellers</a></li>
+                      <li><a href="{{ routes.all_products_collection_url }}">Shop All</a></li>
+                      <li><a href="{{ collections.sets.url | default: '/search?type=product&amp;q=sets' }}">Sets</a></li>
+                      <li><a href="{{ collections['tops-shirts'].url | default: collections.tops.url | default: '/search?type=product&amp;q=tops+OR+shirts' }}">Tops &amp; Shirts</a></li>
+                      <li><a href="{{ collections['pants-dresses'].url | default: '/search?type=product&amp;q=pants+OR+dresses' }}">Pants &amp; Dresses</a></li>
+                      <li><a href="{{ collections.sale.url | default: '/search?type=product&amp;q=sale' }}">Sale</a></li>
+                    </ul>
+                  {%- endif -%}
+
+                {%- when 'text' -%}
+                  {%- if block.settings.heading != blank -%}
+                    <h3 class="zf-col__heading">
+                      <span>{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</span>
+                      {{ block.settings.heading }}
+                    </h3>
+                  {%- endif -%}
+                  <div class="zf-col__text rte">
+                    {{ block.settings.subtext }}
+                  </div>
+
+                {%- when 'brand_information' -%}
+                  <div class="zf-col__brand-info">
+                    {%- if settings.brand_image != blank -%}
+                      <div class="zf-col__image-wrapper" style="max-width: min(100%, {{ settings.brand_image_width }}px);">
+                        {{
+                          settings.brand_image
+                          | image_url: width: 800
+                          | image_tag:
+                            loading: 'lazy',
+                            widths: '100, 200, 300, 400, 600, 800',
+                            sizes: '(max-width: 680px) 160px, 220px',
+                            alt: settings.brand_image.alt
+                        }}
+                      </div>
+                    {%- endif -%}
+                    {%- if settings.brand_headline != blank -%}
+                      <h3 class="zf-col__heading">
+                        <span>{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</span>
+                        {{ settings.brand_headline }}
+                      </h3>
+                    {%- endif -%}
+                    {%- if settings.brand_description != blank -%}
+                      <div class="zf-col__text rte">{{ settings.brand_description }}</div>
+                    {%- endif -%}
+                    {%- if block.settings.show_social and has_social_icons -%}
+                      <div class="zf-social">
+                        {%- render 'social-icons', class: 'footer__list-social' -%}
+                      </div>
+                    {%- endif -%}
+                  </div>
+
+                {%- when 'image' -%}
+                  <div class="zf-col__image zf-col__image--{{ block.settings.alignment | default: 'center' }}">
+                    {%- if block.settings.image != blank -%}
+                      <img
+                        src="{{ block.settings.image | image_url: width: 600 }}"
+                        srcset="{{ block.settings.image | image_url: width: 300 }} 300w, {{ block.settings.image | image_url: width: 600 }} 600w"
+                        sizes="(max-width: 680px) 45vw, 200px"
+                        alt="{{ block.settings.image.alt | escape }}"
+                        width="{{ block.settings.image.width }}"
+                        height="{{ block.settings.image.height }}"
+                        loading="lazy"
+                        style="max-width: {{ block.settings.image_width }}px;"
+                      >
+                    {%- else -%}
+                      {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+                    {%- endif -%}
+                  </div>
+              {%- endcase -%}
+            </div>
+          {%- endfor -%}
+        {%- endif -%}
+
+        {%- if has_contact_col -%}
+          <div class="zf-col zf-col--contact">
+            <h3 class="zf-col__heading">
+              <span>{% if contact_index < 10 %}0{% endif %}{{ contact_index }}</span>
+              {{ contact_heading | escape }}
+            </h3>
+            <div class="zf-contact">
+              {%- if contact_email != blank -%}
+                <p><a href="mailto:{{ contact_email | strip | escape }}">{{ contact_email | escape }}</a></p>
+              {%- endif -%}
+              {%- if contact_location != blank -%}
+                <p>{{ contact_location | escape }}</p>
+              {%- endif -%}
+              {%- if contact_note != blank -%}
+                <p>{{ contact_note | escape }}</p>
+              {%- endif -%}
+            </div>
+          </div>
+        {%- endif -%}
+
+        {%- if has_social_col -%}
+          <div class="zf-col zf-col--follow">
+            <h3 class="zf-col__heading">
+              <span>{% if social_index < 10 %}0{% endif %}{{ social_index }}</span>
+              {{ social_heading | escape }}
+            </h3>
+            <div class="zf-social">
+              {%- render 'social-icons', class: 'footer__list-social' -%}
+            </div>
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="zf-base">
+      <div class="zf-base__left">
+        <span>&copy; {{ 'now' | date: '%Y' }} {{ wordmark | escape }}.</span>
+        <span>All rights reserved.</span>
+        {%- if bottom_note != blank -%}
+          <span class="zf-origin">{{ bottom_note | escape }}</span>
+        {%- endif -%}
+      </div>
+
+      {%- if section.settings.show_policy and shop.policies.size > 0 -%}
+        <div class="zf-base__policies">
+          {%- for policy in shop.policies -%}
+            {%- if policy != blank -%}
+              <a href="{{ policy.url }}">{{ policy.title | escape }}</a>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      <div class="zf-base__right">
+        <div class="zf__localization">
+          {%- if section.settings.enable_country_selector and localization.available_countries.size > 1 -%}
+            <localization-form>
+              {%- form 'localization', id: 'FooterCountryForm', class: 'localization-form' -%}
+                <div>
+                  <h2 class="caption-large text-body" id="FooterCountryLabel">{{ 'localization.country_label' | t }}</h2>
+                  {%- render 'country-localization', localPosition: 'FooterCountry' -%}
+                </div>
+              {%- endform -%}
+            </localization-form>
+          {%- endif -%}
+
+          {%- if section.settings.enable_language_selector and localization.available_languages.size > 1 -%}
+            <localization-form>
+              {%- form 'localization', id: 'FooterLanguageForm', class: 'localization-form' -%}
+                <div>
+                  <h2 class="caption-large text-body" id="FooterLanguageLabel">
+                    {{ 'localization.language_label' | t }}
+                  </h2>
+                  {%- render 'language-localization', localPosition: 'FooterLanguage' -%}
+                </div>
+              {%- endform -%}
+            </localization-form>
           {%- endif -%}
         </div>
-      </div>
-    {%- endunless -%}
-  {%- endif -%}
 
-  <div
-    class="footer__content-bottom{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
-    {% if settings.animations_reveal_on_scroll %}
-      data-cascade
-    {% endif %}
-  >
-    <div class="footer__content-bottom-wrapper page-width">
-      <div class="footer__column footer__localization isolate">
-        {%- if section.settings.enable_country_selector and localization.available_countries.size > 1 -%}
-          <localization-form>
-            {%- form 'localization', id: 'FooterCountryForm', class: 'localization-form' -%}
-              <div>
-                <h2 class="caption-large text-body" id="FooterCountryLabel">{{ 'localization.country_label' | t }}</h2>
-                {%- render 'country-localization', localPosition: 'FooterCountry' -%}
-              </div>
-            {%- endform -%}
-          </localization-form>
-        {%- endif -%}
-
-        {%- if section.settings.enable_language_selector and localization.available_languages.size > 1 -%}
-          <localization-form>
-            {%- form 'localization', id: 'FooterLanguageForm', class: 'localization-form' -%}
-              <div>
-                <h2 class="caption-large text-body" id="FooterLanguageLabel">
-                  {{ 'localization.language_label' | t }}
-                </h2>
-                {%- render 'language-localization', localPosition: 'FooterLanguage' -%}
-              </div>
-            {%- endform -%}
-          </localization-form>
-        {%- endif -%}
-      </div>
-      <div class="footer__column footer__column--info">
         {%- if section.settings.payment_enable -%}
-          <div class="footer__payment">
+          <div class="zf-payment">
             <span class="visually-hidden">{{ 'sections.footer.payment' | t }}</span>
             <ul class="list list-payment" role="list">
               {%- for type in shop.enabled_payment_types -%}
@@ -322,26 +417,11 @@
             </ul>
           </div>
         {%- endif -%}
-      </div>
-    </div>
-    <div class="footer__content-bottom-wrapper page-width{% if section.settings.enable_country_selector == false and section.settings.enable_language_selector == false %} footer__content-bottom-wrapper--center{% endif %}">
-      <div class="footer__copyright caption">
-        <small class="copyright__content"
-          >&copy; {{ 'now' | date: '%Y' }}, Okanosh.
-        </small>
-        {%- if section.settings.show_policy -%}
-          <ul class="policies list-unstyled">
-            {%- for policy in shop.policies -%}
-              {%- if policy != blank -%}
-                <li>
-                  <small class="copyright__content"
-                    ><a href="{{ policy.url }}">{{ policy.title | escape }}</a></small
-                  >
-                </li>
-              {%- endif -%}
-            {%- endfor -%}
-          </ul>
-        {%- endif -%}
+
+        <a class="zf-top-link" href="#MainContent">
+          Top
+          <svg viewBox="0 0 10 14" aria-hidden="true"><path d="M5 13V1M1 5l4-4 4 4"/></svg>
+        </a>
       </div>
     </div>
   </div>
@@ -458,6 +538,56 @@
     },
     {
       "type": "header",
+      "content": "Clay field and texture"
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "Background texture",
+      "info": "Shown faintly through the clay field. Clear it for pure clay."
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Texture focal point",
+      "options": [
+        {
+          "value": "center 18%",
+          "label": "Upper center"
+        },
+        {
+          "value": "center 24%",
+          "label": "Center portrait"
+        },
+        {
+          "value": "center 40%",
+          "label": "Lower center"
+        },
+        {
+          "value": "left 28%",
+          "label": "Left"
+        },
+        {
+          "value": "right 28%",
+          "label": "Right"
+        }
+      ],
+      "default": "center 18%"
+    },
+    {
+      "type": "text",
+      "id": "stage_note",
+      "label": "Top strip location",
+      "default": "Cairo · Egypt"
+    },
+    {
+      "type": "text",
+      "id": "season_note",
+      "label": "Top strip season note",
+      "default": "FW27"
+    },
+    {
+      "type": "header",
       "content": "t:sections.footer.settings.header__1.content",
       "info": "t:sections.footer.settings.header__1.info"
     },
@@ -472,6 +602,76 @@
       "id": "newsletter_heading",
       "default": "t:sections.footer.settings.newsletter_heading.default",
       "label": "t:sections.footer.settings.newsletter_heading.label"
+    },
+    {
+      "type": "text",
+      "id": "newsletter_eyebrow",
+      "label": "Newsletter eyebrow",
+      "default": "The Okanosh list"
+    },
+    {
+      "type": "textarea",
+      "id": "newsletter_text",
+      "label": "Newsletter text",
+      "default": "Private previews, new arrivals and notes from Cairo."
+    },
+    {
+      "type": "header",
+      "content": "Brand content"
+    },
+    {
+      "type": "text",
+      "id": "brand_eyebrow",
+      "label": "Brand eyebrow",
+      "default": "The house"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "brand_tagline",
+      "label": "Brand tagline",
+      "default": "Clothes define. <em>Clothes talk.</em>"
+    },
+    {
+      "type": "textarea",
+      "id": "brand_description",
+      "label": "Brand description",
+      "default": "Contemporary Egyptian womenswear for the young, confident and expressive woman."
+    },
+    {
+      "type": "text",
+      "id": "contact_email",
+      "label": "Contact email",
+      "default": "Okanosh.eg@gmail.com"
+    },
+    {
+      "type": "text",
+      "id": "contact_heading",
+      "label": "Contact column heading",
+      "default": "Contact"
+    },
+    {
+      "type": "text",
+      "id": "contact_location",
+      "label": "Contact location",
+      "default": "Cairo, Egypt"
+    },
+    {
+      "type": "text",
+      "id": "contact_note",
+      "label": "Contact note",
+      "default": "Worldwide shipping"
+    },
+    {
+      "type": "text",
+      "id": "bottom_note",
+      "label": "Bottom note",
+      "default": "Cairo, Egypt · Worldwide shipping"
+    },
+    {
+      "type": "text",
+      "id": "wordmark",
+      "label": "Brand name",
+      "default": "Okanosh"
     },
     {
       "type": "header",
@@ -490,6 +690,12 @@
       "default": true,
       "label": "t:sections.footer.settings.show_social.label",
       "info": "t:sections.footer.settings.show_social.info"
+    },
+    {
+      "type": "text",
+      "id": "social_heading",
+      "label": "Social column heading",
+      "default": "Follow"
     },
     {
       "type": "checkbox",
@@ -544,7 +750,7 @@
       "step": 4,
       "unit": "px",
       "label": "t:sections.all.padding.padding_top",
-      "default": 36
+      "default": 24
     },
     {
       "type": "range",
@@ -554,7 +760,7 @@
       "step": 4,
       "unit": "px",
       "label": "t:sections.all.padding.padding_bottom",
-      "default": 36
+      "default": 28
     }
   ],
   "default": {
