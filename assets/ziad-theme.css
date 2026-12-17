@@ -239,10 +239,8 @@ ziad-wishlist-drawer { display: block; }
 .zt-hero {
   --hero-stage-height: min(var(--hero-height, 680px), max(46rem, 86svh));
   display: grid;
-  grid-template-columns: minmax(0, min(48%, 52rem)) minmax(0, 1fr);
+  grid-template-columns: minmax(0, min(49%, 64rem)) minmax(0, 1fr);
   min-height: var(--hero-stage-height);
-  background: var(--hero-panel, var(--ziad-accent));
-  color: var(--hero-copy, var(--ziad-background));
   isolation: isolate;
 }
 
@@ -275,7 +273,7 @@ ziad-wishlist-drawer { display: block; }
   object-position: center 30%;
 }
 
-/* Fade only the seam so the type can sit on the edge of the frame. */
+/* Blend the video into the adjoining color panel. */
 .zt-hero__frame::after {
   content: "";
   position: absolute;
@@ -364,9 +362,8 @@ ziad-wishlist-drawer { display: block; }
 }
 
 .zt-hero__content .zt-hero__heading {
-  max-width: 10.5ch;
+  max-width: 8.4ch;
   margin: 0;
-  margin-inline-start: calc(-1 * clamp(4rem, 7vw, 10.4rem));
   color: inherit;
   font-size: min(9vw, var(--hero-title-size, 124px));
   font-style: normal;
@@ -416,6 +413,15 @@ ziad-wishlist-drawer { display: block; }
   outline-offset: 3px;
 }
 
+@media screen and (min-width: 750px) {
+  .zt-hero__content {
+    justify-self: center;
+    width: max-content;
+    max-width: 100%;
+    padding-inline: var(--ziad-gutter);
+  }
+}
+
 @media screen and (max-width: 749px) {
   .zt-hero {
     grid-template-columns: minmax(0, 1fr);
@@ -449,7 +455,6 @@ ziad-wishlist-drawer { display: block; }
   .zt-hero__content .zt-eyebrow { margin-block-end: .9rem; font-size: 1.1rem; color: inherit; }
   .zt-hero__content .zt-hero__heading {
     max-width: 11ch;
-    margin-inline-start: 0;
     font-size: min(13vw, var(--hero-mobile-title-size, 58px));
   }
 

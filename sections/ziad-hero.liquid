@@ -12,6 +12,8 @@
     --hero-cta: {{ section.settings.cta_color | default: '#F8F3EF' }};
     --hero-cta-text: {{ section.settings.cta_text | default: '#221712' }};
     --hero-media-fit: {{ section.settings.media_fit | default: 'cover' }};
+    background-color: var(--hero-panel);
+    color: var(--hero-copy);
   }
 {% endstyle %}
 <section class="zt-hero color-{{ section.settings.color_scheme }}" aria-labelledby="ZiadHeroHeading-{{ section.id }}">
