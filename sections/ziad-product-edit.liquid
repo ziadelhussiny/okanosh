@@ -1,7 +1,6 @@
 {{ 'component-card.css' | asset_url | stylesheet_tag }}
 {{ 'component-price.css' | asset_url | stylesheet_tag }}
 {{ 'quick-add.css' | asset_url | stylesheet_tag }}
-{{ 'component-quantity-selector.css' | asset_url | stylesheet_tag }}
 {%- unless section.settings.quick_add == 'none' -%}
   {{ 'component-product-variant-picker.css' | asset_url | stylesheet_tag }}
   {{ 'component-swatch-input.css' | asset_url | stylesheet_tag }}
@@ -10,6 +9,16 @@
   <script src="{{ 'quick-add.js' | asset_url }}" defer></script>
   <script src="{{ 'product-form.js' | asset_url }}" defer></script>
 {%- endunless -%}
+
+{%- liquid
+  assign edit_collection = section.settings.collection
+  assign featured_product = section.settings.featured_product
+  if featured_product == blank and edit_collection != blank
+    assign featured_product = edit_collection.products.first
+  endif
+  assign product_limit = section.settings.products_to_show | default: 6
+  assign pieces_heading = section.settings.pieces_heading | default: 'More from the edit'
+-%}
 
 <ziad-product-view class="zt-section zt-product-edit color-{{ section.settings.color_scheme }}" aria-labelledby="ZiadProductEditHeading-{{ section.id }}">
   <div class="zt-section__inner">
@@ -24,8 +33,7 @@
     </header>
 
     <div class="zt-product-edit__hero-grid">
-      {%- if section.settings.featured_product != blank -%}
-        {% assign featured_product = section.settings.featured_product %}
+      {%- if featured_product != blank -%}
         {%- assign hero_media = featured_product.featured_media -%}
         {%- if hero_media != blank -%}
           <figure class="zt-product-edit__hero-media">
@@ -106,36 +114,38 @@
       {%- endif -%}
     </div>
 
-    {%- if section.settings.collection != blank and section.settings.collection.products.size > 0 -%}
-      {%- assign visible_products = section.settings.collection.products | where: 'published', true | slice: 0, section.settings.products_to_show | default: 8 -%}
-      {%- if visible_products.size > 0 -%}
-        <section class="zt-product-edit__pieces" aria-labelledby="ZiadProductEditPiecesHeading-{{ section.id }}">
-          <h2 class="zt-eyebrow zt-product-edit__pieces-heading" id="ZiadProductEditPiecesHeading-{{ section.id }}">{{ 'sections.product-edit.pieces' | t }}</h2>
-          <ul id="ZiadProductRail-{{ section.id }}" class="zt-product-edit__pieces-grid zt-product-edit__grid" role="list" data-ziad-product-grid>
-            {%- for product in visible_products -%}
-              <li class="zt-product-edit__piece">
-                {% render 'card-product',
-                  card_product: product,
-                  media_aspect_ratio: 'portrait',
-                  image_shape: 'default',
-                  lazy_load: true,
-                  show_secondary_image: true,
-                  show_vendor: false,
-                  show_rating: false,
-                  quick_add: section.settings.quick_add,
-                  section_id: section.id,
-                  horizontal_class: true,
-                  horizontal_quick_add: true
-                %}
-              </li>
-            {%- endfor -%}
-          </ul>
-          <div class="zt-product-rail-controls" data-ziad-rail-controls hidden>
-            <button type="button" data-ziad-rail-step="-1" aria-label="Previous products" aria-controls="ZiadProductRail-{{ section.id }}">‹</button>
-            <button type="button" data-ziad-rail-step="1" aria-label="Next products" aria-controls="ZiadProductRail-{{ section.id }}">›</button>
-          </div>
-        </section>
-      {%- endif -%}
+    {%- if edit_collection != blank and edit_collection.products.size > 0 -%}
+      <section class="zt-product-edit__pieces" aria-labelledby="ZiadProductEditPiecesHeading-{{ section.id }}">
+        <h2 class="zt-eyebrow zt-product-edit__pieces-heading" id="ZiadProductEditPiecesHeading-{{ section.id }}">{{ pieces_heading | escape }}</h2>
+        <ul id="ZiadProductRail-{{ section.id }}" class="zt-product-edit__pieces-grid zt-product-edit__grid" role="list" data-ziad-product-grid>
+          {%- assign shown_pieces = 0 -%}
+          {%- for product in edit_collection.products -%}
+            {%- if featured_product != blank and product.id == featured_product.id -%}{%- continue -%}{%- endif -%}
+            {%- if shown_pieces >= product_limit -%}{%- break -%}{%- endif -%}
+            <li class="zt-product-edit__piece">
+              {% render 'card-product',
+                card_product: product,
+                show_style_details: section.settings.show_style_details,
+                media_aspect_ratio: 'portrait',
+                image_shape: 'default',
+                lazy_load: true,
+                show_secondary_image: true,
+                show_vendor: false,
+                show_rating: false,
+                quick_add: section.settings.quick_add,
+                section_id: section.id,
+                horizontal_class: true,
+                horizontal_quick_add: true
+              %}
+            </li>
+            {%- assign shown_pieces = shown_pieces | plus: 1 -%}
+          {%- endfor -%}
+        </ul>
+        <div class="zt-product-rail-controls" data-ziad-rail-controls hidden>
+          <button type="button" data-ziad-rail-step="-1" aria-label="Previous products" aria-controls="ZiadProductRail-{{ section.id }}">‹</button>
+          <button type="button" data-ziad-rail-step="1" aria-label="Next products" aria-controls="ZiadProductRail-{{ section.id }}">›</button>
+        </div>
+      </section>
     {%- endif -%}
 
   </div>
@@ -151,8 +161,9 @@
     { "type": "text", "id": "heading", "label": "Heading", "default": "The FW27 edit." },
     { "type": "text", "id": "heading_accent", "label": "Italic accent after heading" },
     { "type": "text", "id": "subtitle", "label": "Subtitle", "default": "Crisp linen in deep red, sculpted zip knits and warm neutrals — the pieces defining the season." },
-    { "type": "product", "id": "featured_product", "label": "Featured hero product" },
+    { "type": "product", "id": "featured_product", "label": "Featured hero product", "info": "Leave blank to use the first product in the collection." },
     { "type": "collection", "id": "collection", "label": "Pieces collection" },
+    { "type": "text", "id": "pieces_heading", "label": "Pieces rail heading", "default": "More from the edit" },
     { "type": "range", "id": "products_to_show", "label": "Pieces to show", "min": 2, "max": 8, "step": 1, "default": 6 },
     { "type": "checkbox", "id": "show_style_details", "label": "Show product fit and fabric", "default": true },
     { "type": "checkbox", "id": "enable_view_toggle", "label": "Enable model / product view", "default": false },
