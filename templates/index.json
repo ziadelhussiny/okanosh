@@ -125,17 +125,22 @@
     "ziad_product_edit": {
       "type": "ziad-product-edit",
       "settings": {
-        "eyebrow": "FALL / WINTER 2027",
-        "heading": "The FW27 edit.",
-        "heading_accent": "",
-        "subtitle": "Crisp linen in deep red, sculpted zip knits and warm neutrals — the pieces defining the season.",
-        "pieces_heading": "More from the edit",
         "collection": "fw-27",
-        "products_to_show": 6,
+        "products_to_show": 8,
+        "folio_brand": "Okanosh",
+        "folio_season": "Fall & Winter 2027",
+        "folio_number": "N° 27",
+        "folio_note": "The seasonal edit",
+        "kicker": "Get to know FW27",
+        "heading": "The FW27",
+        "heading_accent": "edit.",
+        "note": "<p><strong>Crisp linen in deep red, sculpted zip knits and warm neutrals</strong> — the pieces defining the season, styled for Cairo days and cool evenings.</p>",
+        "header_link_label": "View the full collection",
+        "footer_link_label": "View all FW27 pieces",
+        "collection_link": "shopify://collections/fw-27",
+        "enable_view_toggle": true,
         "show_style_details": true,
-        "enable_view_toggle": false,
-        "quick_add": "standard",
-        "color_scheme": "scheme-1"
+        "quick_add": "standard"
       }
     },
     "ziad_community": {
@@ -223,16 +228,12 @@
       "type": "ziad-product-edit",
       "disabled": true,
       "settings": {
-        "eyebrow": "",
-        "heading": "All",
-        "heading_accent": "Products",
         "collection": "fw-27",
         "products_to_show": 4,
-        "show_style_details": true,
+        "heading": "All",
+        "heading_accent": "Products",
         "enable_view_toggle": true,
-        "quick_add": "bulk",
-        "view_all_label": "View all",
-        "color_scheme": "scheme-1"
+        "quick_add": "standard"
       }
     },
     "ziad_newsletter": {

@@ -47,6 +47,165 @@ if (!customElements.get('ziad-product-view')) {
   customElements.define('ziad-product-view', ZiadProductView);
 }
 
+class ZiadFwEdit extends HTMLElement {
+  connectedCallback() {
+    if (this.abort) this.disconnectedCallback();
+
+    this.abort = new AbortController();
+    const { signal } = this.abort;
+    this.rail = this.querySelector('[data-rail]');
+    this.cards = this.rail ? [...this.rail.querySelectorAll('.product-card')] : [];
+    this.viewButtons = [...this.querySelectorAll('.view-switch [data-view]')];
+    this.startLabel = this.querySelector('[data-rail-start]');
+    this.endLabel = this.querySelector('[data-rail-end]');
+    this.rangeDash = this.querySelector('.range-dash');
+    this.thumb = this.querySelector('[data-rail-thumb]');
+    this.prev = this.querySelector('[data-rail-prev]');
+    this.next = this.querySelector('[data-rail-next]');
+    this.addedTimers = new Map();
+
+    this.viewButtons.forEach((button) => {
+      button.addEventListener(
+        'click',
+        () => {
+          this.dataset.view = button.dataset.view;
+          this.viewButtons.forEach((item) => {
+            const active = item === button;
+            item.classList.toggle('is-active', active);
+            item.setAttribute('aria-pressed', String(active));
+          });
+        },
+        { signal }
+      );
+    });
+
+    if (this.rail) {
+      const pad = (value) => String(value).padStart(2, '0');
+      const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const step = () => {
+        const card = this.cards[0];
+        if (!card) return 0;
+        const styles = getComputedStyle(this.rail);
+        const gap = parseFloat(styles.columnGap) || parseFloat(styles.gap) || 0;
+        return card.getBoundingClientRect().width + gap;
+      };
+
+      this.updateRail = () => {
+        if (!this.rail || !this.cards.length) return;
+
+        const railRect = this.rail.getBoundingClientRect();
+        const visible = this.cards.filter((card) => {
+          const rect = card.getBoundingClientRect();
+          return (
+            rect.right > railRect.left + rect.width * 0.35 &&
+            rect.left < railRect.right - rect.width * 0.35
+          );
+        });
+        const first = visible.length ? this.cards.indexOf(visible[0]) + 1 : 1;
+        const last = visible.length ? this.cards.indexOf(visible[visible.length - 1]) + 1 : 1;
+        const single = first === last;
+
+        if (this.startLabel) this.startLabel.textContent = pad(first);
+        if (this.endLabel) {
+          this.endLabel.textContent = pad(last);
+          this.endLabel.hidden = single;
+        }
+        if (this.rangeDash) this.rangeDash.hidden = single;
+
+        const maxScroll = Math.max(0, this.rail.scrollWidth - this.rail.clientWidth);
+        const visibleCount = Math.max(1, visible.length);
+        const widthPct = Math.min(100, (visibleCount / this.cards.length) * 100);
+        const position = Math.abs(this.rail.scrollLeft);
+        const leftPct = maxScroll ? (position / maxScroll) * (100 - widthPct) : 0;
+
+        if (this.thumb) {
+          this.thumb.style.width = widthPct + '%';
+          this.thumb.style.left = leftPct + '%';
+        }
+        if (this.prev) this.prev.disabled = position <= 2;
+        if (this.next) this.next.disabled = position >= maxScroll - 2;
+      };
+
+      this.rail.addEventListener('scroll', this.updateRail, { signal, passive: true });
+      this.prev?.addEventListener(
+        'click',
+        () => {
+          this.rail.scrollBy({ left: -step(), behavior: reducedMotion() ? 'instant' : 'smooth' });
+        },
+        { signal }
+      );
+      this.next?.addEventListener(
+        'click',
+        () => {
+          this.rail.scrollBy({ left: step(), behavior: reducedMotion() ? 'instant' : 'smooth' });
+        },
+        { signal }
+      );
+      window.addEventListener('resize', this.updateRail, { signal });
+
+      if ('ResizeObserver' in window) {
+        this.resizeObserver = new ResizeObserver(this.updateRail);
+        this.resizeObserver.observe(this.rail);
+      }
+
+      this.updateRail();
+      this.raf = requestAnimationFrame(this.updateRail);
+    }
+
+    if (typeof subscribe === 'function' && typeof PUB_SUB_EVENTS !== 'undefined') {
+      this.unsubscribeCart = subscribe(PUB_SUB_EVENTS.cartUpdate, (event) => {
+        const variantId = event?.data?.productVariantId;
+        if (!variantId) return;
+
+        this.querySelectorAll(`[data-quick-add][data-variant-id="${CSS.escape(String(variantId))}"]`).forEach(
+          (button) => {
+            const label = button.querySelector('.qa-label');
+            if (!label) return;
+            const original = button.dataset.qaLabel || label.textContent;
+            button.dataset.qaLabel = original;
+            button.classList.add('is-added');
+            label.textContent = 'Added';
+
+            const existing = this.addedTimers.get(button);
+            if (existing) clearTimeout(existing);
+            this.addedTimers.set(
+              button,
+              setTimeout(() => {
+                button.classList.remove('is-added');
+                label.textContent = original;
+                this.addedTimers.delete(button);
+              }, 1400)
+            );
+          }
+        );
+      });
+    }
+  }
+
+  disconnectedCallback() {
+    this.abort?.abort();
+    this.abort = null;
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
+    if (this.raf) {
+      cancelAnimationFrame(this.raf);
+      this.raf = null;
+    }
+    if (this.unsubscribeCart) {
+      this.unsubscribeCart();
+      this.unsubscribeCart = null;
+    }
+    if (this.addedTimers) {
+      this.addedTimers.forEach((timer) => clearTimeout(timer));
+      this.addedTimers.clear();
+    }
+  }
+}
+
+if (!customElements.get('ziad-fw-edit')) {
+  customElements.define('ziad-fw-edit', ZiadFwEdit);
+}
+
 class ZiadStickyPurchase extends HTMLElement {
   connectedCallback() {
     this.sectionId = this.dataset.sectionId;

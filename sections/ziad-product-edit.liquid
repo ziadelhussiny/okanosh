@@ -1,6 +1,6 @@
-{{ 'component-card.css' | asset_url | stylesheet_tag }}
 {{ 'component-price.css' | asset_url | stylesheet_tag }}
 {{ 'quick-add.css' | asset_url | stylesheet_tag }}
+{{ 'ziad-product-edit.css' | asset_url | stylesheet_tag }}
 {%- unless section.settings.quick_add == 'none' -%}
   {{ 'component-product-variant-picker.css' | asset_url | stylesheet_tag }}
   {{ 'component-swatch-input.css' | asset_url | stylesheet_tag }}
@@ -12,164 +12,434 @@
 
 {%- liquid
   assign edit_collection = section.settings.collection
-  assign featured_product = section.settings.featured_product
-  if featured_product == blank and edit_collection != blank
-    assign featured_product = edit_collection.products.first
+  if edit_collection == blank
+    assign edit_collection = collections['fw-27']
   endif
-  assign product_limit = section.settings.products_to_show | default: 6
-  assign pieces_heading = section.settings.pieces_heading | default: 'More from the edit'
+  assign product_limit = section.settings.products_to_show | default: 8
+  assign edit_products = edit_collection.products
+  assign total_products = 0
+  if edit_collection != blank and edit_products.size > 0
+    assign total_products = edit_products.size | at_most: product_limit
+  endif
+  assign total_label = total_products | prepend: '0' | slice: -2, 2
+  assign initial_end = total_products | at_most: 4
+  assign initial_end_label = initial_end | prepend: '0' | slice: -2, 2
+
+  assign folio_brand = section.settings.folio_brand | default: 'Okanosh'
+  assign folio_season = section.settings.folio_season | default: 'Fall & Winter 2027'
+  assign folio_number = section.settings.folio_number | default: 'N° 27'
+  assign folio_note = section.settings.folio_note | default: 'The seasonal edit'
+  assign kicker = section.settings.kicker | default: 'Get to know FW27'
+  assign heading = section.settings.heading | default: 'The FW27'
+  assign heading_accent = section.settings.heading_accent | default: 'edit.'
+  assign note = section.settings.note
+  assign header_link_label = section.settings.header_link_label | default: 'View the full collection'
+  assign footer_link_label = section.settings.footer_link_label | default: 'View all FW27 pieces'
+
+  assign edit_link = section.settings.collection_link
+  if edit_link == blank
+    if edit_collection != blank
+      assign edit_link = edit_collection.url
+    else
+      assign edit_link = routes.all_products_collection_url
+    endif
+  endif
 -%}
 
-<ziad-product-view class="zt-section zt-product-edit color-{{ section.settings.color_scheme }}" aria-labelledby="ZiadProductEditHeading-{{ section.id }}">
-  <div class="zt-section__inner">
-    <header class="zt-product-edit__header" id="ZiadProductEditHeading-{{ section.id }}">
-      {%- if section.settings.eyebrow != blank -%}
-        <p class="zt-eyebrow">{{ section.settings.eyebrow | escape }}</p>
-      {%- endif -%}
-      <h2 class="zt-display">{{ section.settings.heading | escape }}{% if section.settings.heading_accent != blank %} <em class="zt-product-edit__heading-accent">{{ section.settings.heading_accent | escape }}</em>{% endif %}</h2>
-      {%- if section.settings.subtitle != blank -%}
-        <p class="zt-product-edit__subtitle">{{ section.settings.subtitle | escape }}</p>
-      {%- endif -%}
-    </header>
+<ziad-fw-edit class="fw-edit" data-fw-edit data-view="model" aria-labelledby="FwEditTitle-{{ section.id }}">
+  <div class="edit-folio">
+    <span>
+      <strong>{{ folio_brand | escape }}</strong><span class="folio-sep">/</span>{{ folio_season | escape }}
+    </span>
+    <span class="folio-right">
+      {{ folio_number | escape }}<span class="folio-sep">/</span>{{ folio_note | escape }}
+    </span>
+  </div>
 
-    <div class="zt-product-edit__hero-grid">
-      {%- if featured_product != blank -%}
-        {%- assign hero_media = featured_product.featured_media -%}
-        {%- if hero_media != blank -%}
-          <figure class="zt-product-edit__hero-media">
-            <div class="media media--transparent media--hover-effect">
-              {% comment %}theme-check-disable ImgLazyLoading{% endcomment %}
+  <header class="edit-head">
+    <div class="edit-head__main">
+      <p class="edit-kicker">{{ kicker | escape }}</p>
+      <h2 class="edit-title" id="FwEditTitle-{{ section.id }}">
+        {{ heading | escape }}{% if heading_accent != blank %} <em>{{ heading_accent | escape }}</em>{% endif %}
+      </h2>
+    </div>
+    <div class="edit-head__aside">
+      {%- if note != blank -%}
+        <div class="edit-note">{{ note }}</div>
+      {%- endif -%}
+      {%- if header_link_label != blank -%}
+        <a class="edit-link" href="{{ edit_link }}">
+          {{ header_link_label | escape }}
+          <svg viewBox="0 0 14 10" aria-hidden="true"><path d="M1 5h11M8.5 1.5 12 5l-3.5 3.5"/></svg>
+        </a>
+      {%- endif -%}
+    </div>
+  </header>
+
+  <div class="edit-toolbar">
+    {%- if section.settings.enable_view_toggle -%}
+      <div class="view-switch" role="group" aria-label="Product image view">
+        <button type="button" class="is-active" data-view="model" aria-pressed="true">
+          <span class="vs-ico">
+            <svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="5.2" r="2.2"/><path d="M4.6 19.4c.6-4.5 2.8-6.8 6.4-6.8s5.8 2.3 6.4 6.8"/></svg>
+          </span>
+          <span class="vs-copy"><b>Styled on model</b><small>See the full look</small></span>
+        </button>
+        <button type="button" data-view="product" aria-pressed="false">
+          <span class="vs-ico">
+            <svg viewBox="0 0 22 22" aria-hidden="true"><path d="m8.1 4.2-4 2.2 1.6 3.1 2.3-1.2V18h6V8.3l2.3 1.2 1.6-3.1-4-2.2c-.5 1.2-1.5 1.9-2.9 1.9s-2.4-.7-2.9-1.9Z"/></svg>
+          </span>
+          <span class="vs-copy"><b>Product view</b><small>See the garment</small></span>
+        </button>
+      </div>
+    {%- endif -%}
+    <div class="edit-tally" aria-live="polite">
+      <span>Viewing <b data-rail-start>01</b><span class="range-dash">—</span><b data-rail-end>{{ initial_end_label }}</b> of <b>{{ total_label }}</b></span>
+      <span class="tally-sep" aria-hidden="true"></span>
+      <span>FW27 edit</span>
+    </div>
+  </div>
+
+  {%- if edit_collection != blank and edit_products.size > 0 -%}
+    <div class="product-rail" data-rail aria-label="The FW27 edit products">
+      {%- for product in edit_products limit: product_limit -%}
+        {%- liquid
+          assign card_variant = product.selected_or_first_available_variant
+          assign card_available = product.available
+          assign card_price = card_variant.price
+          assign card_compare = card_variant.compare_at_price
+          assign card_number = forloop.index | prepend: '0' | slice: -2, 2
+          assign title_down = product.title | downcase
+
+          assign type_label = product.type | strip
+          if title_down contains 'shirt'
+            assign type_label = 'Shirt'
+          elsif title_down contains 'cardigan'
+            assign type_label = 'Cardigan'
+          elsif title_down contains 'pullover'
+            assign type_label = 'Knitwear'
+          endif
+          if type_label == blank
+            assign type_label = 'Piece'
+          endif
+
+          assign fit = product.metafields.custom.fit.value | strip
+          if fit == blank
+            if title_down contains 'cardigan'
+              assign fit = 'Relaxed midi'
+            elsif title_down contains 'zip'
+              assign fit = 'Sculpted fit'
+            else
+              assign fit = 'Relaxed fit'
+            endif
+          endif
+
+          assign fabric_short = ''
+          assign fabric_detail = product.metafields.custom.fabric.value | strip
+          if fabric_detail == blank
+            if title_down contains 'shirt'
+              assign fabric_short = 'Linen blend'
+              assign fabric_detail = 'Lightweight linen blend · button-front shirt'
+            elsif title_down contains 'cardigan'
+              assign fabric_short = 'Fringe knit'
+              assign fabric_detail = 'Fringe hem · open-front midi knit'
+            elsif title_down contains 'striped'
+              assign fabric_short = 'Striped knit'
+              assign fabric_detail = 'Soft midweight knit · contrast stripe'
+            elsif title_down contains 'zip'
+              assign fabric_short = 'Zip knit'
+              assign fabric_detail = 'Two-way zip · soft ribbed knit'
+            elsif title_down contains 'knit' or title_down contains 'pullover'
+              assign fabric_short = 'Knit'
+              assign fabric_detail = 'Soft knit · seasonal piece'
+            else
+              assign fabric_short = 'Seasonal fabric'
+              assign fabric_detail = 'Seasonal fabric · considered detail'
+            endif
+          else
+            assign fabric_short = fabric_detail | split: '·' | first | strip
+            if fabric_short == blank
+              assign fabric_short = fabric_detail
+            endif
+          endif
+
+          assign color_name = ''
+          if title_down contains 'burgundy'
+            assign color_name = 'Burgundy'
+          elsif title_down contains 'yellow'
+            assign color_name = 'Yellow'
+          elsif title_down contains 'beige'
+            assign color_name = 'Beige'
+          elsif title_down contains 'grey' or title_down contains 'gray'
+            assign color_name = 'Grey'
+          elsif title_down contains 'brown'
+            assign color_name = 'Brown'
+          elsif title_down contains 'black'
+            assign color_name = 'Black'
+          elsif title_down contains 'red'
+            assign color_name = 'Red'
+          endif
+          if color_name == blank
+            for option in product.options_with_values
+              assign option_name_down = option.name | downcase
+              if option_name_down contains 'color' or option_name_down contains 'colour'
+                assign color_name = option.selected_value
+                break
+              endif
+            endfor
+          endif
+          if color_name == blank
+            assign color_name = 'Seasonal'
+          endif
+          assign color_down = color_name | downcase
+          assign color_hex = '#b06455'
+          if color_down contains 'black'
+            assign color_hex = '#211f1e'
+          elsif color_down contains 'grey' or color_down contains 'gray'
+            assign color_hex = '#8e8b86'
+          elsif color_down contains 'beige'
+            assign color_hex = '#cbb59e'
+          elsif color_down contains 'brown'
+            assign color_hex = '#69422f'
+          elsif color_down contains 'yellow'
+            assign color_hex = '#c99a2e'
+          elsif color_down contains 'burgundy'
+            assign color_hex = '#6c2633'
+          elsif color_down contains 'red'
+            assign color_hex = '#b13b36'
+          endif
+
+          assign size_values = nil
+          for option in product.options_with_values
+            assign option_name_down = option.name | downcase
+            if option_name_down contains 'size' or option_name_down contains 'fit'
+              assign size_values = option.values
+            endif
+          endfor
+
+          assign product_href = product.url
+          assign main_image = product.featured_image
+          assign alt_image = product.images[1]
+          if alt_image == blank
+            assign alt_image = main_image
+          endif
+
+          if settings.currency_code_enabled
+            assign card_price_money = card_price | money_with_currency
+            assign card_compare_money = card_compare | money_with_currency
+          else
+            assign card_price_money = card_price | money
+            assign card_compare_money = card_compare | money
+          endif
+          assign discount = 0
+          if card_compare > card_price
+            assign discount = card_compare | minus: card_price | times: 100.0 | divided_by: card_compare | round
+          endif
+
+          assign qty_rules = false
+          if card_variant.quantity_rule.min > 1 or card_variant.quantity_rule.max != null or card_variant.quantity_rule.increment > 1
+            assign qty_rules = true
+          endif
+          assign quick_form_id = 'fw-quick-add-' | append: section.id | append: '-' | append: product.id
+        -%}
+
+        <article class="product-card">
+          <div class="card-media">
+            {%- if main_image != blank -%}
               <img
+                class="card-img card-img--main"
+                src="{{ main_image | image_url: width: 1000 }}"
                 srcset="
-                  {%- if hero_media.width >= 533 -%}{{ hero_media | image_url: width: 533 }} 533w,{%- endif -%}
-                  {%- if hero_media.width >= 720 -%}{{ hero_media | image_url: width: 720 }} 720w,{%- endif -%}
-                  {%- if hero_media.width >= 940 -%}{{ hero_media | image_url: width: 940 }} 940w,{%- endif -%}
-                  {%- if hero_media.width >= 1066 -%}{{ hero_media | image_url: width: 1066 }} 1066w,{%- endif -%}
-                  {{ hero_media | image_url }} {{ hero_media.width }}w
+                  {{ main_image | image_url: width: 400 }} 400w,
+                  {{ main_image | image_url: width: 600 }} 600w,
+                  {{ main_image | image_url: width: 800 }} 800w,
+                  {{ main_image | image_url: width: 1000 }} 1000w
                 "
-                src="{{ hero_media | image_url: width: 720 }}"
-                alt="{{ hero_media.alt | escape }}"
-                loading="lazy"
-                width="{{ hero_media.width }}"
-                height="{{ hero_media.height }}"
+                sizes="(max-width: 680px) 80vw, (max-width: 860px) 50vw, (max-width: 1120px) 33vw, 25vw"
+                alt="{{ product.title | escape }} styled on model"
+                width="{{ main_image.width }}"
+                height="{{ main_image.height }}"
+                {% if forloop.index <= 2 %}fetchpriority="high"{% else %}loading="lazy"{% endif %}
               >
-              {% comment %}theme-check-enable ImgLazyLoading{% endcomment %}
-            </div>
-          </figure>
-        {%- endif -%}
-        <div class="zt-product-edit__hero-copy">
-          <h3 class="zt-product-edit__hero-title">
-            <a href="{{ featured_product.url }}" class="full-unstyled-link">{{ featured_product.title | escape }}</a>
-          </h3>
-          {%- if section.settings.show_style_details -%}
-            {%- assign fit = featured_product.metafields.custom.fit.value -%}
-            {%- assign fabric = featured_product.metafields.custom.fabric.value -%}
-            {%- if fit != blank or fabric != blank -%}
-              <p class="zt-product-edit__hero-details">{{ fit | escape }}{% if fit != blank and fabric != blank %} · {% endif %}{{ fabric | escape }}</p>
+            {%- else -%}
+              <div class="card-img card-img--main">{{ 'product-1' | placeholder_svg_tag }}</div>
             {%- endif -%}
-          {%- endif -%}
-          {% render 'price', product: featured_product, price_class: '', show_compare_at_price: true %}
-          <div class="zt-product-edit__hero-actions">
-            <button type="button" class="zt-product-edit__wishlist" aria-label="Save {{ featured_product.title | escape }} to wishlist" aria-pressed="false">
-              {% render 'ziad-wishlist-button', product: featured_product, context: 'product' %}
-            </button>
-            {%- unless section.settings.quick_add == 'none' -%}
-              {%- liquid
-                assign hero_form_id = 'quick-add-hero-' | append: section.id
-                assign qty_rules = false
-                if featured_product.selected_or_first_available_variant.quantity_rule.min > 1 or featured_product.selected_or_first_available_variant.quantity_rule.max != null or featured_product.selected_or_first_available_variant.quantity_rule.increment > 1
-                  assign qty_rules = true
-                endif
-              -%}
-              {%- if featured_product.variants_count > 1 or qty_rules -%}
-                <modal-opener data-modal="#QuickAddHero-{{ section.id }}">
-                  <button id="{{ hero_form_id }}-submit" type="submit" name="add" class="zt-product-edit__quick-add zt-product-edit__quick-add--modal button button--full-width button--secondary" aria-haspopup="dialog" aria-labelledby="{{ hero_form_id }}-submit" data-product-url="{{ featured_product.url }}">
-                    {{ 'products.product.choose_options' | t }}
+
+            {%- if alt_image != blank -%}
+              <img
+                class="card-img card-img--alt"
+                src="{{ alt_image | image_url: width: 1000 }}"
+                srcset="
+                  {{ alt_image | image_url: width: 400 }} 400w,
+                  {{ alt_image | image_url: width: 600 }} 600w,
+                  {{ alt_image | image_url: width: 800 }} 800w,
+                  {{ alt_image | image_url: width: 1000 }} 1000w
+                "
+                sizes="(max-width: 680px) 80vw, (max-width: 860px) 50vw, (max-width: 1120px) 33vw, 25vw"
+                alt="{{ product.title | escape }} alternate view"
+                width="{{ alt_image.width }}"
+                height="{{ alt_image.height }}"
+                loading="lazy"
+              >
+            {%- endif -%}
+
+            <span class="card-tag"><b>{{ card_number }}</b><span class="tag-slash">/</span>{{ type_label | escape }}</span>
+
+            {% render 'ziad-wishlist-button', product: product, context: 'card' %}
+
+            {%- if card_available == false -%}
+              <span class="sold-flag">{{ 'products.product.sold_out' | t }}</span>
+            {%- elsif card_compare > card_price -%}
+              <span class="sale-flag">−{{ discount }}%</span>
+            {%- endif -%}
+
+            {%- if card_available and section.settings.quick_add != 'none' -%}
+              {%- if product.variants_count > 1 or qty_rules -%}
+                <modal-opener data-modal="#QuickAdd-{{ section.id }}-{{ product.id }}">
+                  <button
+                    type="button"
+                    class="quick-add"
+                    data-quick-add
+                    aria-haspopup="dialog"
+                    aria-label="Quick add {{ product.title | escape }}"
+                    data-product-url="{{ product_href }}"
+                  >
+                    <span class="qa-label">Quick add</span>
+                    <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v9M1.5 6h9"/></svg>
                     {%- render 'loading-spinner' -%}
                   </button>
                 </modal-opener>
-                <quick-add-modal id="QuickAddHero-{{ section.id }}" class="quick-add-modal">
-                  <div role="dialog" aria-label="{{ 'products.product.choose_product_options' | t: product_name: featured_product.title | escape }}" aria-modal="true" class="quick-add-modal__content global-settings-popup" tabindex="-1">
-                    <button id="ModalCloseHero-{{ section.id }}" type="button" class="quick-add-modal__toggle" aria-label="{{ 'accessibility.close' | t }}">{{- 'icon-close.svg' | inline_asset_content -}}</button>
-                    <div id="QuickAddInfoHero-{{ section.id }}" class="quick-add-modal__content-info"></div>
+                <quick-add-modal id="QuickAdd-{{ section.id }}-{{ product.id }}" class="quick-add-modal">
+                  <div
+                    role="dialog"
+                    aria-label="{{ 'products.product.choose_product_options' | t: product_name: product.title | escape }}"
+                    aria-modal="true"
+                    class="quick-add-modal__content global-settings-popup"
+                    tabindex="-1"
+                  >
+                    <button
+                      id="ModalClose-{{ section.id }}-{{ product.id }}"
+                      type="button"
+                      class="quick-add-modal__toggle"
+                      aria-label="{{ 'accessibility.close' | t }}"
+                    >
+                      {{- 'icon-close.svg' | inline_asset_content -}}
+                    </button>
+                    <div id="QuickAddInfo-{{ section.id }}-{{ product.id }}" class="quick-add-modal__content-info"></div>
                   </div>
                 </quick-add-modal>
               {%- else -%}
                 <product-form data-section-id="{{ section.id }}">
-                  {%- form 'product', featured_product, id: hero_form_id, class: 'form', novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
-                    <input type="hidden" name="id" value="{{ featured_product.selected_or_first_available_variant.id }}" class="product-variant-id"{% if featured_product.selected_or_first_available_variant.available == false %} disabled{% endif %}>
-                    <button id="{{ hero_form_id }}-submit" type="submit" name="add" class="zt-product-edit__quick-add zt-product-edit__quick-add--direct button button--full-width button--secondary" aria-labelledby="{{ hero_form_id }}-submit" aria-live="polite" data-sold-out-message="true"{% if featured_product.selected_or_first_available_variant.available == false %} disabled{% endif %}>
-                      <span>
-                        {%- if featured_product.selected_or_first_available_variant.available -%}{{ 'products.product.add_to_cart' | t }}{%- else -%}{{ 'products.product.sold_out' | t }}{%- endif -%}
-                      </span>
+                  {%- form 'product', product, id: quick_form_id, class: 'card-quick-form', novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
+                    <input
+                      type="hidden"
+                      name="id"
+                      value="{{ card_variant.id }}"
+                      class="product-variant-id"
+                      {% unless card_available %}disabled{% endunless %}
+                    >
+                    <button
+                      id="{{ quick_form_id }}-submit"
+                      type="submit"
+                      name="add"
+                      class="quick-add"
+                      data-quick-add
+                      data-variant-id="{{ card_variant.id }}"
+                      aria-label="Quick add {{ product.title | escape }}"
+                      aria-live="polite"
+                      data-sold-out-message="true"
+                      {% unless card_available %}disabled{% endunless %}
+                    >
+                      <span class="qa-label">Quick add</span>
                       <span class="sold-out-message hidden">{{ 'products.product.sold_out' | t }}</span>
+                      <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v9M1.5 6h9"/></svg>
                       {%- render 'loading-spinner' -%}
                     </button>
                   {%- endform -%}
                 </product-form>
               {%- endif -%}
-            {%- endunless -%}
+            {%- endif -%}
           </div>
-        </div>
-      {%- endif -%}
+
+          <div class="card-info">
+            <div class="card-kicker">
+              <span>{{ type_label | escape }} · {{ fabric_short | escape }}</span>
+              <span class="fit">{{ fit | escape }}</span>
+            </div>
+            <h3 class="card-title"><a href="{{ product_href }}">{{ product.title | escape }}</a></h3>
+            {%- if section.settings.show_style_details -%}
+              <p class="card-fabric">{{ fabric_detail | escape }}</p>
+            {%- endif -%}
+            <div class="price-row">
+              <span class="price-now">{{ card_price_money }}</span>
+              {%- if card_compare > card_price -%}
+                <span class="price-was">{{ card_compare_money }}</span>
+              {%- endif -%}
+            </div>
+            <div class="options-row">
+              <span class="swatch"><i style="background:{{ color_hex }}"></i>{{ color_name | escape }}</span>
+              <span class="sizes" aria-label="Available sizes">
+                {%- if size_values != nil and size_values.size > 1 -%}
+                  {%- for value in size_values -%}
+                    <span>{{ value | escape }}</span>{%- unless forloop.last -%}<span class="sep">·</span>{%- endunless -%}
+                  {%- endfor -%}
+                {%- elsif size_values != nil and size_values.size == 1 -%}
+                  <span class="one-size">{{ size_values.first | escape }}</span>
+                {%- else -%}
+                  <span class="one-size">One size</span>
+                {%- endif -%}
+              </span>
+            </div>
+          </div>
+        </article>
+      {%- endfor -%}
     </div>
 
-    {%- if edit_collection != blank and edit_collection.products.size > 0 -%}
-      <section class="zt-product-edit__pieces" aria-labelledby="ZiadProductEditPiecesHeading-{{ section.id }}">
-        <h2 class="zt-eyebrow zt-product-edit__pieces-heading" id="ZiadProductEditPiecesHeading-{{ section.id }}">{{ pieces_heading | escape }}</h2>
-        <ul id="ZiadProductRail-{{ section.id }}" class="zt-product-edit__pieces-grid zt-product-edit__grid" role="list" data-ziad-product-grid>
-          {%- assign shown_pieces = 0 -%}
-          {%- for product in edit_collection.products -%}
-            {%- if featured_product != blank and product.id == featured_product.id -%}{%- continue -%}{%- endif -%}
-            {%- if shown_pieces >= product_limit -%}{%- break -%}{%- endif -%}
-            <li class="zt-product-edit__piece">
-              {% render 'card-product',
-                card_product: product,
-                show_style_details: section.settings.show_style_details,
-                media_aspect_ratio: 'portrait',
-                image_shape: 'default',
-                lazy_load: true,
-                show_secondary_image: true,
-                show_vendor: false,
-                show_rating: false,
-                quick_add: section.settings.quick_add,
-                section_id: section.id,
-                horizontal_class: true,
-                horizontal_quick_add: true
-              %}
-            </li>
-            {%- assign shown_pieces = shown_pieces | plus: 1 -%}
-          {%- endfor -%}
-        </ul>
-        <div class="zt-product-rail-controls" data-ziad-rail-controls hidden>
-          <button type="button" data-ziad-rail-step="-1" aria-label="Previous products" aria-controls="ZiadProductRail-{{ section.id }}">‹</button>
-          <button type="button" data-ziad-rail-step="1" aria-label="Next products" aria-controls="ZiadProductRail-{{ section.id }}">›</button>
-        </div>
-      </section>
-    {%- endif -%}
-
-  </div>
-</ziad-product-view>
+    <footer class="edit-footer">
+      {%- if footer_link_label != blank -%}
+        <a class="footer-link" href="{{ edit_link }}">
+          {{ footer_link_label | escape }}
+          <svg viewBox="0 0 14 10" aria-hidden="true"><path d="M1 5h11M8.5 1.5 12 5l-3.5 3.5"/></svg>
+        </a>
+      {%- endif -%}
+      <div class="rail-progress" aria-hidden="true"><span data-rail-thumb></span></div>
+      <div class="rail-controls">
+        <button class="rail-btn" type="button" data-rail-prev aria-label="Previous products">
+          <svg viewBox="0 0 16 12" aria-hidden="true"><path d="M14.5 6h-13M6 1.5 1.5 6 6 10.5"/></svg>
+        </button>
+        <button class="rail-btn" type="button" data-rail-next aria-label="Next products">
+          <svg viewBox="0 0 16 12" aria-hidden="true"><path d="M1.5 6h13M10 1.5 14.5 6 10 10.5"/></svg>
+        </button>
+      </div>
+    </footer>
+  {%- else -%}
+    <p class="fw-edit__empty" role="status">No products found in this collection.</p>
+  {%- endif -%}
+</ziad-fw-edit>
 
 {% schema %}
 {
-  "name": "Ziad product edit",
+  "name": "FW27 product edit",
   "tag": "section",
-  "class": "section",
+  "class": "section zt-fw-edit-section",
   "settings": [
-    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "FALL / WINTER 2027" },
-    { "type": "text", "id": "heading", "label": "Heading", "default": "The FW27 edit." },
-    { "type": "text", "id": "heading_accent", "label": "Italic accent after heading" },
-    { "type": "text", "id": "subtitle", "label": "Subtitle", "default": "Crisp linen in deep red, sculpted zip knits and warm neutrals — the pieces defining the season." },
-    { "type": "product", "id": "featured_product", "label": "Featured hero product", "info": "Leave blank to use the first product in the collection." },
-    { "type": "collection", "id": "collection", "label": "Pieces collection" },
-    { "type": "text", "id": "pieces_heading", "label": "Pieces rail heading", "default": "More from the edit" },
-    { "type": "range", "id": "products_to_show", "label": "Pieces to show", "min": 2, "max": 8, "step": 1, "default": 6 },
-    { "type": "checkbox", "id": "show_style_details", "label": "Show product fit and fabric", "default": true },
-    { "type": "checkbox", "id": "enable_view_toggle", "label": "Enable model / product view", "default": false },
-    { "type": "select", "id": "quick_add", "label": "Quick add", "default": "standard", "options": [{ "value": "none", "label": "None" }, { "value": "standard", "label": "Standard" }, { "value": "bulk", "label": "Bulk" }] },
-    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" }
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    { "type": "range", "id": "products_to_show", "label": "Products to show", "min": 4, "max": 12, "step": 1, "default": 8 },
+    { "type": "text", "id": "folio_brand", "label": "Folio brand", "default": "Okanosh" },
+    { "type": "text", "id": "folio_season", "label": "Folio season", "default": "Fall & Winter 2027" },
+    { "type": "text", "id": "folio_number", "label": "Folio number", "default": "N° 27" },
+    { "type": "text", "id": "folio_note", "label": "Folio note", "default": "The seasonal edit" },
+    { "type": "text", "id": "kicker", "label": "Kicker", "default": "Get to know FW27" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "The FW27" },
+    { "type": "text", "id": "heading_accent", "label": "Italic heading accent", "default": "edit." },
+    { "type": "richtext", "id": "note", "label": "Editorial note", "default": "<p><strong>Crisp linen in deep red, sculpted zip knits and warm neutrals</strong> — the pieces defining the season, styled for Cairo days and cool evenings.</p>" },
+    { "type": "text", "id": "header_link_label", "label": "Header link label", "default": "View the full collection" },
+    { "type": "text", "id": "footer_link_label", "label": "Footer link label", "default": "View all FW27 pieces" },
+    { "type": "url", "id": "collection_link", "label": "Collection link" },
+    { "type": "checkbox", "id": "enable_view_toggle", "label": "Enable model / product view switch", "default": true },
+    { "type": "checkbox", "id": "show_style_details", "label": "Show fabric detail line", "default": true },
+    { "type": "select", "id": "quick_add", "label": "Quick add", "default": "standard", "options": [{ "value": "none", "label": "None" }, { "value": "standard", "label": "Standard" }, { "value": "bulk", "label": "Bulk" }] }
   ],
-  "presets": [{ "name": "Ziad product edit" }]
+  "presets": [{ "name": "FW27 product edit" }]
 }
 {% endschema %}
