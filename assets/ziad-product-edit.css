@@ -721,7 +721,7 @@
   margin-top: 11px;
 }
 
-.fw-edit .swatch {
+.fw-edit .fw-color {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -731,7 +731,7 @@
   white-space: nowrap;
 }
 
-.fw-edit .swatch i {
+.fw-edit .fw-color i {
   display: block;
   width: 11px;
   height: 11px;
