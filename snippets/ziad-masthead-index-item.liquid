@@ -1,5 +1,5 @@
 {% doc %}
-  Renders one chapter in the full-screen pieces index, including the mobile expandable preview.
+  Renders one collection link in the full-screen pieces index.
 
   @param {string} key - Category key shared by the row, stage slide and picks.
   @param {string} no - Two-digit chapter number.
@@ -7,41 +7,20 @@
   @param {string} url - Collection URL.
   @param {string} count_label - Short product count label.
   @param {string} picks_label - Product pick count label for the preview column.
-  @param {string} description - Plain text description.
-  @param {image} image - Collection image.
-  @param {string} image_alt - Image alt text.
-  @param {string} cta_label - Button label.
   @param {boolean} is_sale - Highlight as sale.
   @param {string} block_attributes - Shopify block attributes.
 {% enddoc %}
-{%- liquid
-  assign expand_alt = image_alt | default: title
--%}
 <div class="zm-index-item" data-zm-item data-zm-key="{{ key }}" {{ block_attributes }}>
-  <button
-    type="button"
+  <a
+    href="{{ url | escape }}"
     class="zm-row{% if is_sale %} is-sale{% endif %}"
     data-zm-row
     data-zm-key="{{ key }}"
     data-zm-picks-count="{{ picks_label | escape }}"
-    aria-pressed="false"
   >
     <span class="zm-n">{{ no }}</span>
     <span class="zm-name">{{ title | escape }}</span>
     <span class="zm-cnt">{{ count_label | escape }}</span>
     <span class="zm-ar" aria-hidden="true">→</span>
-  </button>
-  <div class="zm-m-expand">
-    {%- if image != blank -%}
-      {{ image | image_url: width: 240 | image_tag: class: 'zm-m-expand-img', widths: '120, 180, 240', sizes: '62px', loading: 'lazy', alt: expand_alt }}
-    {%- else -%}
-      {{ 'collection-apparel-1' | placeholder_svg_tag: 'zm-placeholder' }}
-    {%- endif -%}
-    <div class="zm-m-expand-copy">
-      {%- if description != blank -%}
-        <p>{{ description | escape }}</p>
-      {%- endif -%}
-      <a href="{{ url }}" class="zm-m-expand-link">{{ cta_label | escape }} <span aria-hidden="true">→</span></a>
-    </div>
-  </div>
+  </a>
 </div>

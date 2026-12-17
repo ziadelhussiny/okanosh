@@ -14,7 +14,7 @@ class ZiadMasthead extends HTMLElement {
     this.header = this.querySelector('.zm-header');
     this.compact = this.querySelector('[data-zm-compact]');
     this.indexList = this.querySelector('[data-zm-index-list]');
-    this.picksCount = this.querySelector('[data-zm-picks-count]');
+    this.picksCount = this.querySelector('[data-zm-picks-summary]');
     this.spineLabel = this.querySelector('[data-zm-spine]');
     this.searchModal = this.querySelector('details-modal.header__search') || this.querySelector('details-modal');
 
@@ -55,9 +55,15 @@ class ZiadMasthead extends HTMLElement {
 
     this.addEventListener('click', (event) => this.onClick(event), { signal });
     this.overlay?.addEventListener('pointermove', (event) => this.onPointerMove(event), { signal });
-    this.overlay?.addEventListener('pointerleave', () => this.clearHoverIntent(true), { signal });
-    this.indexList?.addEventListener('pointerleave', () => this.clearHoverIntent(true), { signal });
-    this.overlay?.addEventListener('pointercancel', () => this.clearHoverIntent(true), { signal });
+    this.indexList?.addEventListener('pointerleave', () => this.clearHoverIntent(), { signal });
+    this.indexList?.addEventListener('focusin', (event) => {
+      const row = event.target.closest('[data-zm-row]');
+      if (!row) return;
+      this.pinnedKey = row.dataset.zmKey;
+      this.clearHoverIntent();
+      this.showCategory(this.pinnedKey);
+    }, { signal });
+    this.overlay?.addEventListener('pointercancel', () => this.clearHoverIntent(), { signal });
     document.addEventListener('keydown', (event) => this.onKeydown(event), { signal });
 
     this.initCompactObserver();
@@ -125,32 +131,6 @@ class ZiadMasthead extends HTMLElement {
       return;
     }
 
-    const card = target.closest('[data-zm-coll]');
-    if (card && this.overlay.contains(card)) {
-      event.preventDefault();
-      const key = card.dataset.zmKey;
-      this.setTab('pieces', true);
-      if (key && this.keys.includes(key)) {
-        this.pinnedKey = key;
-        this.clearHoverIntent(false);
-        this.showCategory(key, true);
-        if (event.detail === 0) this.focusRow(key);
-      }
-      return;
-    }
-
-    const row = target.closest('[data-zm-row]');
-    if (row && this.overlay.contains(row)) {
-      event.preventDefault();
-      const key = row.dataset.zmKey;
-      if (key && this.keys.includes(key)) {
-        this.pinnedKey = key;
-        this.clearHoverIntent(false);
-        this.showCategory(key, true);
-      }
-      return;
-    }
-
     const searchTrigger = target.closest('[data-zm-search-trigger]');
     if (searchTrigger && this.contains(searchTrigger)) {
       event.preventDefault();
@@ -182,17 +162,17 @@ class ZiadMasthead extends HTMLElement {
     const target = event.target instanceof Element ? event.target : null;
     const row = target?.closest('[data-zm-row]');
     if (!row || !this.overlay?.contains(row)) {
-      this.clearHoverIntent(false);
+      this.clearHoverIntent();
       return;
     }
 
     const key = row.dataset.zmKey;
     if (!key || !this.keys.includes(key) || this.hoverKey === key) return;
 
-    this.hoverKey = key;
-    if (this.hoverTimer) clearTimeout(this.hoverTimer);
+    this.clearHoverIntent();
     if (key === this.shownKey) return;
 
+    this.hoverKey = key;
     this.hoverTimer = setTimeout(() => {
       this.hoverTimer = null;
       if (!this.isOpen || this.activeTab !== 'pieces' || this.hoverKey !== key) return;
@@ -200,21 +180,12 @@ class ZiadMasthead extends HTMLElement {
     }, 90);
   }
 
-  clearHoverIntent(resetToPinned = false) {
+  clearHoverIntent() {
     if (this.hoverTimer) {
       clearTimeout(this.hoverTimer);
       this.hoverTimer = null;
     }
     this.hoverKey = null;
-    if (
-      resetToPinned &&
-      this.isOpen &&
-      this.activeTab === 'pieces' &&
-      this.pinnedKey &&
-      this.shownKey !== this.pinnedKey
-    ) {
-      this.showCategory(this.pinnedKey, true);
-    }
   }
 
   /* ---------- tabs, rows & preview ---------- */
@@ -222,7 +193,7 @@ class ZiadMasthead extends HTMLElement {
   setTab(name, animate = true) {
     if (!this.tabs.some((tab) => tab.dataset.zmTab === name)) return;
     this.activeTab = name;
-    this.clearHoverIntent(false);
+    this.clearHoverIntent();
 
     this.tabs.forEach((tab) => {
       const on = tab.dataset.zmTab === name;
@@ -262,7 +233,6 @@ class ZiadMasthead extends HTMLElement {
       item.classList.toggle('is-on', on);
       const row = item.querySelector('[data-zm-row]');
       if (!row) return;
-      row.setAttribute('aria-pressed', on ? 'true' : 'false');
       if (on && row.dataset.zmPicksCount) countLabel = row.dataset.zmPicksCount;
     });
 
@@ -286,7 +256,7 @@ class ZiadMasthead extends HTMLElement {
 
   focusRow(key) {
     const row = this.rows.find((item) => item.dataset.zmKey === key);
-    row?.focus({ preventScroll: true });
+    row?.focus();
   }
 
   cycleCategory(step, target) {
@@ -306,7 +276,7 @@ class ZiadMasthead extends HTMLElement {
     const nextKey = this.keys[nextIndex];
 
     this.pinnedKey = nextKey;
-    this.clearHoverIntent(false);
+    this.clearHoverIntent();
     this.showCategory(nextKey, true);
 
     const active = document.activeElement;
@@ -326,7 +296,7 @@ class ZiadMasthead extends HTMLElement {
 
     this.closeSearchModal();
     this.lastTrigger = trigger || (document.activeElement instanceof HTMLElement ? document.activeElement : null);
-    this.clearHoverIntent(false);
+    this.clearHoverIntent();
 
     if (!this.tabs.some((item) => item.dataset.zmTab === tab)) tab = 'pieces';
 
@@ -356,7 +326,7 @@ class ZiadMasthead extends HTMLElement {
     if (!this.isOpen || !this.overlay) return;
 
     this.isOpen = false;
-    this.clearHoverIntent(false);
+    this.clearHoverIntent();
     this.overlay.classList.remove('is-open');
     this.overlay.setAttribute('aria-hidden', 'true');
     this.overlay.inert = true;
@@ -497,7 +467,7 @@ class ZiadMasthead extends HTMLElement {
         !event.altKey &&
         !event.ctrlKey &&
         !event.metaKey &&
-        !this.isTypingTarget(event)
+        target?.closest('[data-zm-row]')
       ) {
         event.preventDefault();
         this.cycleCategory(event.key === 'ArrowDown' ? 1 : -1, target);

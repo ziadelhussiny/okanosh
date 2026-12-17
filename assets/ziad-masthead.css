@@ -1192,7 +1192,7 @@ ziad-masthead :focus-visible,
   background: transparent;
   color: #2b1e18;
   text-align: left;
-  cursor: pointer;
+  text-decoration: none;
   transition: color 0.25s, padding 0.4s var(--zm-ease), background 0.3s;
 }
 
@@ -1288,10 +1288,6 @@ ziad-masthead :focus-visible,
 
 .zm-row.is-sale .zm-name {
   color: var(--zm-deep);
-}
-
-.zm-m-expand {
-  display: none;
 }
 
 /* preview column */
@@ -2224,59 +2220,6 @@ ziad-masthead :focus-visible,
   .zm-index-item.is-on .zm-row {
     padding-left: 12px;
     padding-right: 4px;
-  }
-
-  .zm-m-expand {
-    display: none;
-    align-items: center;
-    gap: 12px;
-    padding: 11px 0 13px 9px;
-    border-bottom: 1px solid var(--zm-line);
-    background: linear-gradient(90deg, rgba(176, 100, 85, 0.05), transparent 85%);
-  }
-
-  .zm-index-item.is-on .zm-m-expand {
-    display: flex;
-    animation: zmPanelIn 0.28s var(--zm-ease-out) both;
-  }
-
-  .zm-m-expand > img,
-  .zm-m-expand > .zm-placeholder {
-    flex: 0 0 62px;
-    width: 62px;
-    height: 72px;
-    object-fit: cover;
-    object-position: 50% 15%;
-    background: var(--zm-sand);
-    display: block;
-  }
-
-  .zm-m-expand-copy {
-    min-width: 0;
-  }
-
-  .zm-m-expand-copy p {
-    margin: 0 0 6px;
-    color: #7b6559;
-    font-family: var(--zm-ui);
-    font-size: 10px;
-    line-height: 1.45;
-    letter-spacing: 0;
-  }
-
-  .zm-m-expand-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding-bottom: 2px;
-    border-bottom: 1px solid rgba(140, 74, 61, 0.4);
-    color: var(--zm-deep);
-    font-family: var(--zm-sans);
-    font-size: 7.5px;
-    font-weight: 600;
-    line-height: 1;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
   }
 
   .zm-collbody {

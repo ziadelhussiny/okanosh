@@ -1,0 +1,66 @@
+{% doc %}
+  Renders a responsive hero image and optional campaign video for one viewport.
+
+  @param {string} viewport - Desktop or mobile layout variant.
+  @param {string} media_type - Selected media type.
+  @param {video} [video] - Shopify-hosted video.
+  @param {string} [video_url] - Direct MP4 URL.
+  @param {image} [image] - Image used in image mode or when a video source is missing.
+  @param {image} [fallback_image] - Desktop image fallback.
+  @param {string} heading - Section heading used as fallback alt text.
+{% enddoc %}
+{%- liquid
+  assign source_url = ''
+  assign frame_ratio = '9 / 16'
+  assign image_sizes = '(min-width: 990px) 42vw, 100vw'
+  assign image_widths = '375, 550, 750, 1100, 1500, 2000'
+  assign max_width = 2000
+
+  if media_type == 'video'
+    assign source = video.sources | where: 'format', 'mp4' | sort: 'width' | last
+    assign source_url = source.url | default: video_url
+    if source.width and source.height
+      assign frame_ratio = source.width | append: ' / ' | append: source.height
+    endif
+  endif
+
+  if viewport == 'mobile'
+    assign image_sizes = '100vw'
+    assign image_widths = '375, 550, 750, 1000, 1200'
+    assign max_width = 1200
+  endif
+
+  assign display_image = image | default: fallback_image
+  assign image_alt = display_image.alt | default: heading
+-%}
+
+<div
+  class="zt-hero__media zt-hero__{{ viewport }}-media{% if source_url != blank %} zt-hero__media--film{% endif %}"
+  {% if source_url != blank %}style="--hero-film-ratio: {{ frame_ratio }}"{% endif %}
+>
+  <div class="zt-hero__frame">
+    {%- if source_url != blank -%}
+      <video data-hero-src="{{ source_url | escape }}" loop muted playsinline preload="none" aria-hidden="true"></video>
+    {%- elsif display_image != blank -%}
+      {{ display_image | image_url: width: max_width | image_tag: widths: image_widths, sizes: image_sizes, loading: 'eager', alt: image_alt }}
+    {%- else -%}
+      <div class="zt-placeholder">{{ 'hero-apparel-1' | placeholder_svg_tag }}</div>
+    {%- endif -%}
+  </div>
+  {%- if source_url != blank -%}
+    <div class="zt-hero__film-tools">
+      <span>Campaign film</span>
+      <button
+        type="button"
+        class="zt-hero__motion"
+        aria-label="{{ 'products.product.media.play_video' | t | escape }}"
+        data-play-label="{{ 'products.product.media.play_video' | t | escape }}"
+        data-pause-label="Pause video"
+        hidden
+      >
+        <span class="zt-hero__play-icon" aria-hidden="true">{{ 'icon-play.svg' | inline_asset_content }}</span>
+        <span class="zt-hero__pause-icon" aria-hidden="true">{{ 'icon-pause.svg' | inline_asset_content }}</span>
+      </button>
+    </div>
+  {%- endif -%}
+</div>

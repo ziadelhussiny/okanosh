@@ -45,7 +45,10 @@ test('optional premium sections remain editable in the theme library', async () 
 });
 
 test('hero supports responsive image and video media', async () => {
-  const hero = await read('sections/ziad-hero.liquid');
+  const [hero, media] = await Promise.all([
+    read('sections/ziad-hero.liquid'),
+    read('snippets/ziad-hero-media.liquid'),
+  ]);
 
   for (const setting of [
     'desktop_media_type',
@@ -58,8 +61,11 @@ test('hero supports responsive image and video media', async () => {
     assert.match(hero, new RegExp(`"id"\\s*:\\s*"${setting}"`));
   }
 
-  assert.match(hero, /<video/i);
-  assert.match(hero, /image_url/);
+  for (const viewport of ['desktop', 'mobile']) {
+    assert.match(hero, new RegExp(`viewport: '${viewport}',\\s+media_type: section\\.settings\\.${viewport}_media_type`));
+  }
+  assert.match(media, /<video data-hero-src=/);
+  assert.match(media, /image_url/);
 });
 
 test('product page includes a per-product size chart block', async () => {
@@ -217,10 +223,14 @@ test('model and product view toggle visibly swaps primary and secondary product 
 });
 
 test('responsive hero falls back to an image when selected video media is unavailable', async () => {
-  const hero = await read('sections/ziad-hero.liquid');
+  const [hero, media] = await Promise.all([
+    read('sections/ziad-hero.liquid'),
+    read('snippets/ziad-hero-media.liquid'),
+  ]);
 
-  assert.match(hero, /desktop_video == blank and section\.settings\.desktop_video_url == blank/);
-  assert.match(hero, /mobile_video == blank and section\.settings\.mobile_video_url == blank/);
+  assert.match(hero, /fallback_image: section\.settings\.desktop_image/);
+  assert.match(media, /assign display_image = image \| default: fallback_image/);
+  assert.match(media, /if source_url != blank -%}\s*<video[^>]+><\/video>\s*{%- elsif display_image != blank/);
 });
 
 test('mobile hero media has a bounded viewport-aware height', async () => {

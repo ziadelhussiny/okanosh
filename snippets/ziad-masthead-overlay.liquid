@@ -216,10 +216,6 @@
         url: item_url,
         count_label: item_count,
         picks_label: item_picks_label,
-        description: item_desc,
-        image: item_image,
-        image_alt: item_image_alt,
-        cta_label: item_cta,
         is_sale: item_is_sale,
         block_attributes: block_attrs
       %}
@@ -256,21 +252,18 @@
     {%- endcapture -%}
     {%- assign zm_picks = zm_picks | append: picks_html -%}
 
-    {%- if item_index <= 4 -%}
-      {%- capture card_html -%}
-        {% render 'ziad-masthead-collection-card',
-          key: key,
-          no: item_no,
-          title: item_title,
-          eyebrow: item_eyebrow,
-          cta_label: item_cta,
-          image: item_image,
-          image_alt: item_image_alt,
-          url: item_url
-        %}
-      {%- endcapture -%}
-      {%- assign zm_cards = zm_cards | append: card_html -%}
-    {%- endif -%}
+    {%- capture card_html -%}
+      {% render 'ziad-masthead-collection-card',
+        no: item_no,
+        title: item_title,
+        eyebrow: item_eyebrow,
+        cta_label: item_cta,
+        image: item_image,
+        image_alt: item_image_alt,
+        url: item_url
+      %}
+    {%- endcapture -%}
+    {%- assign zm_cards = zm_cards | append: card_html -%}
 
     {%- if item_index <= 3 -%}
       {%- capture chip_html -%}
@@ -382,10 +375,6 @@
         url: item_url,
         count_label: item_count,
         picks_label: item_picks_label,
-        description: item_desc,
-        image: item_image,
-        image_alt: item_image_alt,
-        cta_label: item_cta,
         is_sale: item_is_sale,
         block_attributes: block_attrs
       %}
@@ -422,21 +411,18 @@
     {%- endcapture -%}
     {%- assign zm_picks = zm_picks | append: picks_html -%}
 
-    {%- if item_index <= 4 -%}
-      {%- capture card_html -%}
-        {% render 'ziad-masthead-collection-card',
-          key: key,
-          no: item_no,
-          title: item_title,
-          eyebrow: item_eyebrow,
-          cta_label: item_cta,
-          image: item_image,
-          image_alt: item_image_alt,
-          url: item_url
-        %}
-      {%- endcapture -%}
-      {%- assign zm_cards = zm_cards | append: card_html -%}
-    {%- endif -%}
+    {%- capture card_html -%}
+      {% render 'ziad-masthead-collection-card',
+        no: item_no,
+        title: item_title,
+        eyebrow: item_eyebrow,
+        cta_label: item_cta,
+        image: item_image,
+        image_alt: item_image_alt,
+        url: item_url
+      %}
+    {%- endcapture -%}
+    {%- assign zm_cards = zm_cards | append: card_html -%}
 
     {%- if item_index <= 3 -%}
       {%- capture chip_html -%}
@@ -528,10 +514,6 @@
         url: item_url,
         count_label: item_count,
         picks_label: item_picks_label,
-        description: item_desc,
-        image: item_image,
-        image_alt: item_image_alt,
-        cta_label: item_cta,
         is_sale: item_is_sale,
         block_attributes: block_attrs
       %}
@@ -568,21 +550,18 @@
     {%- endcapture -%}
     {%- assign zm_picks = zm_picks | append: picks_html -%}
 
-    {%- if item_index <= 4 -%}
-      {%- capture card_html -%}
-        {% render 'ziad-masthead-collection-card',
-          key: key,
-          no: item_no,
-          title: item_title,
-          eyebrow: item_eyebrow,
-          cta_label: item_cta,
-          image: item_image,
-          image_alt: item_image_alt,
-          url: item_url
-        %}
-      {%- endcapture -%}
-      {%- assign zm_cards = zm_cards | append: card_html -%}
-    {%- endif -%}
+    {%- capture card_html -%}
+      {% render 'ziad-masthead-collection-card',
+        no: item_no,
+        title: item_title,
+        eyebrow: item_eyebrow,
+        cta_label: item_cta,
+        image: item_image,
+        image_alt: item_image_alt,
+        url: item_url
+      %}
+    {%- endcapture -%}
+    {%- assign zm_cards = zm_cards | append: card_html -%}
 
     {%- if item_index <= 3 -%}
       {%- capture chip_html -%}
@@ -741,7 +720,7 @@
               </div>
               <div class="zm-picks-head">
                 <span>Pulled from this edit</span>
-                <span data-zm-picks-count></span>
+                <span data-zm-picks-summary></span>
               </div>
               <div class="zm-picks-stack">
                 {{ zm_picks }}
