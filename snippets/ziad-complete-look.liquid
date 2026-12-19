@@ -41,6 +41,14 @@
   if match_by_color
     assign anchor_shade = anchor_colour | strip | downcase | replace: 'gray', 'grey'
   endif
+  assign anchor_handles = product.collections | map: 'handle'
+  assign anchor_season_tokens = product.type | append: ' ' | append: product.title | handleize | split: '-'
+  assign anchor_season = 'all'
+  if anchor_handles contains 'summer-collection' or anchor_season_tokens contains 'linen' or anchor_season_tokens contains 'sleeveless' or anchor_season_tokens contains 'tank' or anchor_season_tokens contains 'camisole' or anchor_season_tokens contains 'short'
+    assign anchor_season = 'summer'
+  elsif anchor_handles contains 'fw-27' or anchor_season_tokens contains 'wool' or anchor_season_tokens contains 'puffer' or anchor_season_tokens contains 'fleece' or anchor_season_tokens contains 'hoodie' or anchor_season_tokens contains 'knit' or anchor_season_tokens contains 'sweater' or anchor_season_tokens contains 'coat'
+    assign anchor_season = 'winter'
+  endif
 
   if pair_handles != blank
     assign ordered_pairs = pair_handles | strip | split: ','
@@ -83,11 +91,28 @@
           render 'ziad-look-colour-score', piece: candidate, anchor_shade: anchor_shade
         endcapture
         assign score = score | plus: 0
+        assign cand_handles = candidate.collections | map: 'handle'
+        assign cand_season_tokens = candidate.type | append: ' ' | append: candidate.title | handleize | split: '-'
+        assign cand_season = 'all'
+        if cand_handles contains 'summer-collection' or cand_season_tokens contains 'linen' or cand_season_tokens contains 'sleeveless' or cand_season_tokens contains 'tank' or cand_season_tokens contains 'camisole'
+          assign cand_season = 'summer'
+        elsif cand_handles contains 'fw-27' or cand_season_tokens contains 'wool' or cand_season_tokens contains 'puffer' or cand_season_tokens contains 'fleece' or cand_season_tokens contains 'coat'
+          assign cand_season = 'winter'
+        endif
+        if anchor_season == 'summer'
+          if cand_season_tokens contains 'puffer' or cand_season_tokens contains 'fleece' or cand_season_tokens contains 'wool'
+            assign score = score | minus: 3
+          elsif cand_season == 'summer'
+            assign score = score | plus: 2
+          endif
+        elsif anchor_season == 'winter' and cand_season == 'winter'
+          assign score = score | plus: 2
+        endif
         if score > best_score
           assign best_score = score
           assign best_index = forloop.index0
         endif
-        if best_score >= 2 or anchor_shade == blank
+        if best_score >= 5
           break
         endif
       endfor
@@ -104,6 +129,18 @@
       assign look_products = best_pieces | concat: other_pieces
     endif
   endif
+
+  assign rescue_handles = 'fw-27,all' | split: ','
+  for r_handle in rescue_handles
+    assign r_pool = catalog[r_handle].products
+    if r_pool != blank
+      if look_products != blank
+        assign look_products = look_products | concat: r_pool
+      else
+        assign look_products = r_pool
+      endif
+    endif
+  endfor
 -%}
 
 {%- capture cards -%}
