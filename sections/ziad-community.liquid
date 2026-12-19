@@ -20,7 +20,8 @@
         {%- if block.settings.quote == blank -%}{%- continue -%}{%- endif -%}
         <article class="zt-review{% if block.type == 'image_review' %} zt-review--image{% endif %}" {{ block.shopify_attributes }}>
           {%- if block.type == 'image_review' and block.settings.image != blank -%}
-            {{ block.settings.image | image_url: width: 1200 | image_tag: widths: '420, 720, 1000, 1200', sizes: '(min-width: 990px) 33vw, 82vw', loading: 'lazy', alt: block.settings.image.alt | default: block.settings.name }}
+            {%- assign review_alt = block.settings.image.alt | default: block.settings.name -%}
+            {{ block.settings.image | image_url: width: 1200 | image_tag: widths: '420, 720, 1000, 1200', sizes: '(min-width: 990px) 33vw, 82vw', loading: 'lazy', alt: review_alt }}
             <div class="zt-review__overlay"></div>
           {%- endif -%}
           <div class="zt-review__content">

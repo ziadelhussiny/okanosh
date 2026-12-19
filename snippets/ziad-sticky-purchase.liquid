@@ -12,9 +12,11 @@
 >
   <div class="zt-sticky-purchase__product">
     {%- if current_variant.featured_image != blank -%}
-      {{ current_variant.featured_image | image_url: width: 160 | image_tag: class: 'zt-sticky-purchase__image', widths: '80, 120, 160', sizes: '56px', loading: 'lazy', alt: current_variant.featured_image.alt | default: product.title }}
+      {%- assign sticky_alt = current_variant.featured_image.alt | default: product.title -%}
+      {{ current_variant.featured_image | image_url: width: 160 | image_tag: class: 'zt-sticky-purchase__image', widths: '80, 120, 160', sizes: '56px', loading: 'lazy', alt: sticky_alt }}
     {%- elsif product.featured_image != blank -%}
-      {{ product.featured_image | image_url: width: 160 | image_tag: class: 'zt-sticky-purchase__image', widths: '80, 120, 160', sizes: '56px', loading: 'lazy', alt: product.featured_image.alt | default: product.title }}
+      {%- assign sticky_alt = product.featured_image.alt | default: product.title -%}
+      {{ product.featured_image | image_url: width: 160 | image_tag: class: 'zt-sticky-purchase__image', widths: '80, 120, 160', sizes: '56px', loading: 'lazy', alt: sticky_alt }}
     {%- endif -%}
     <div class="zt-sticky-purchase__meta">
       <strong>{{ product.title | escape }}</strong>

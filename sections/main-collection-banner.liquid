@@ -24,7 +24,8 @@
 
       <nav class="zt-collection-nav" aria-label="Browse collections">
         <a href="{{ routes.all_products_collection_url }}"{% if collection.handle == 'all' %} aria-current="page"{% endif %}>All</a>
-        {%- for link_handle in 'new-arrivals,knitwear,shirts,jackets,pants,dresses' | split: ',' -%}
+        {%- assign nav_handles = 'new-arrivals,knitwear,shirts,jackets,pants,dresses' | split: ',' -%}
+        {%- for link_handle in nav_handles -%}
           {%- assign target_col = collections[link_handle] -%}
           {%- if target_col != blank -%}
             <a href="{{ target_col.url }}"{% if collection.handle == target_col.handle %} aria-current="page"{% endif %}>{{ target_col.title | escape }}</a>

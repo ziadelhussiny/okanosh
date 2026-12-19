@@ -39,7 +39,8 @@
               {{ block.shopify_attributes }}
             >
               {%- if look_image != blank -%}
-                {{ look_image | image_url: width: 900 | image_tag: widths: '360, 540, 720, 900', sizes: '(min-width: 990px) 24vw, 60vw', loading: 'lazy', alt: look_image.alt | default: look_product.title }}
+                {%- assign look_alt = look_image.alt | default: look_product.title -%}
+                {{ look_image | image_url: width: 900 | image_tag: widths: '360, 540, 720, 900', sizes: '(min-width: 990px) 24vw, 60vw', loading: 'lazy', alt: look_alt }}
               {%- else -%}
                 {{ 'product-apparel-1' | placeholder_svg_tag }}
               {%- endif -%}
@@ -100,7 +101,7 @@
   .zt-runway {
     display: block;
     border-block: 1px solid var(--ziad-rule, rgba(53, 42, 37, .24));
-    background: linear-gradient(135deg, #f8f3ef 0%, #efe3d9 58%, #e5cbc3 100%);
+    background: linear-gradient(105deg, #f3efea 0%, #f8f3ef 58%, #f2ebe5 100%);
     color: var(--ziad-ink, #352a25);
   }
   .zt-runway__layout {
@@ -151,6 +152,7 @@
     background: #fbf6ef;
     overflow: hidden;
     cursor: pointer;
+    box-shadow: 0 2.4rem 4.8rem -2rem rgba(53, 42, 37, .22);
     transition: transform 540ms cubic-bezier(0.22, 1, 0.36, 1), opacity 540ms cubic-bezier(0.22, 1, 0.36, 1), filter 540ms cubic-bezier(0.22, 1, 0.36, 1), left 540ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .zt-runway__look img,

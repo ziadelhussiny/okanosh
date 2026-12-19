@@ -1137,18 +1137,48 @@ ziad-wishlist-drawer { display: block; }
   padding: clamp(2rem, 3vw, 3.2rem);
 }
 
+.collection .card-wrapper {
+  height: 100%;
+}
+.collection .card-wrapper .card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
 .collection .card-wrapper .card__inner {
   border: 1px solid var(--ziad-rule);
   background: #f2eae3;
 }
+.collection .card__content {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+}
 .collection .card__information {
   padding-top: 1.2rem;
+  flex: 1 1 auto;
+}
+.collection .quick-add {
+  margin-top: auto;
+  padding-top: .8rem;
+}
+.collection .badge {
+  border-radius: 0;
+  border: 0;
+  background: var(--ziad-ink);
+  color: var(--ziad-background);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  padding: .4rem .9rem;
 }
 .collection .card__heading {
   font-family: var(--font-heading-family, Georgia, serif);
-  font-size: 1.75rem;
+  font-size: 1.7rem;
   font-weight: 400;
   letter-spacing: -.02em;
+  line-height: 1.25;
 }
 .collection .price {
   font-variant-numeric: tabular-nums;
