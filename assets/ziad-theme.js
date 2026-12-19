@@ -557,8 +557,29 @@ document.addEventListener('click', (event) => {
 
 (() => {
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+
+  if (!reduced && !document.querySelector('.zt-scroll-progress')) {
+    const bar = document.createElement('div');
+    bar.className = 'zt-scroll-progress';
+    bar.setAttribute('aria-hidden', 'true');
+    document.body.append(bar);
+    let ticking = false;
+    const updateScroll = () => {
+      ticking = false;
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const progress = Math.min(1, Math.max(0, window.scrollY / max));
+      bar.style.setProperty('--zt-scroll', progress.toFixed(4));
+    };
+    window.addEventListener('scroll', () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(updateScroll);
+    }, { passive: true });
+    updateScroll();
+  }
+
   const targets = document.querySelectorAll(
-    '.zt-hero__content > *, .zt-collection-card, .zt-product-edit__item, .zt-review, .zt-piece-details__copy > *, .zt-outfit-piece, .collection-hero__text-wrapper > *, .zt-about__pillar, .product-grid .grid__item'
+    '.zt-hero__content > *, .zt-collection-card, .zt-product-edit__item, .zt-review, .zt-piece-details__copy > *, .zt-outfit-piece, .collection-hero__text-wrapper > *, .zt-about__pillar, .product-grid .grid__item, .zt-pdp-editorial .product__info-container > .product__title, .zt-pdp-editorial .product__info-container > .zt-pdp-specs'
   );
   if (!targets.length) return;
 
@@ -587,24 +608,4 @@ document.addEventListener('click', (event) => {
   window.setTimeout(() => {
     targets.forEach((el) => el.classList.add('is-revealed'));
   }, 1200);
-
-  if (!reduced && !document.querySelector('.zt-scroll-progress')) {
-    const bar = document.createElement('div');
-    bar.className = 'zt-scroll-progress';
-    bar.setAttribute('aria-hidden', 'true');
-    document.body.append(bar);
-    let ticking = false;
-    const updateScroll = () => {
-      ticking = false;
-      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const progress = Math.min(1, Math.max(0, window.scrollY / max));
-      bar.style.setProperty('--zt-scroll', progress.toFixed(4));
-    };
-    window.addEventListener('scroll', () => {
-      if (ticking) return;
-      ticking = true;
-      window.requestAnimationFrame(updateScroll);
-    }, { passive: true });
-    updateScroll();
-  }
 })();
