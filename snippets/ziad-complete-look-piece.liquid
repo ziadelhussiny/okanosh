@@ -44,8 +44,12 @@
         assign badge_label = 'Pairs with this'
     endcase
   endif
+  capture piece_meta
+    render 'ziad-look-meta', piece: piece
+  endcapture
+  assign piece_meta = piece_meta | strip
 -%}
-<article class="zt-outfit-piece" id="LookPiece-{{ section_id }}-{{ piece.id }}" data-look-piece="{{ piece.id }}">
+<article class="zt-outfit-piece" id="LookPiece-{{ section_id }}-{{ piece.id }}" data-look-piece="{{ piece.id }}" data-look-meta="{{ piece_meta | escape }}">
   <a class="zt-outfit-piece__image" href="{{ piece.url }}" tabindex="-1" aria-hidden="true" data-look-image-link>
     <span class="zt-outfit-piece__badge" data-look-badge>{{ badge_label | escape }}</span>
     {%- if primary_image != blank -%}
@@ -60,8 +64,12 @@
   <div class="zt-outfit-piece__details">
     <div class="zt-outfit-piece__title-row">
       <a href="{{ piece.url }}" data-look-link>{{ piece.title | escape }}</a>
-      <span data-look-price>{{ piece.price | money }}</span>
+      <span class="zt-outfit-piece__prices">
+        <span data-look-price>{{ piece.price | money }}</span>
+        <s class="zt-outfit-piece__compare" data-look-compare{% unless piece.compare_at_price > piece.price %} hidden{% endunless %}>{% if piece.compare_at_price > piece.price %}{{ piece.compare_at_price | money }}{% endif %}</s>
+      </span>
     </div>
+    <p class="zt-outfit-piece__reason" data-look-reason hidden></p>
     <p class="zt-outfit-piece__match" data-look-match hidden></p>
     {%- unless piece.requires_selling_plan -%}
       {%- capture available_variants -%}
@@ -83,6 +91,7 @@
               {%- endfor -%}
             {%- endif -%}
             <option value="{{ variant.id }}" data-amount="{{ variant.price }}" data-money="{{ variant.price | money | escape }}"
+              {% if variant.compare_at_price > variant.price %}data-compare-amount="{{ variant.compare_at_price }}" data-compare-money="{{ variant.compare_at_price | money | escape }}"{% endif %}
               data-colour="{{ variant_colour | escape }}" data-size="{{ variant_size | escape }}"
               {% if swatch.color %}data-swatch="rgb({{ swatch.color.rgb }})"{% endif %}
               {% if show_stock and variant.inventory_management != blank and variant.inventory_policy == 'deny' and variant.inventory_quantity > 0 and variant.inventory_quantity <= 2 %}data-stock="{{ variant.inventory_quantity }}"{% endif %}

@@ -9,6 +9,8 @@
 <ziad-runway
   class="zt-runway color-{{ section.settings.color_scheme }}"
   id="ZiadRunway-{{ section.id }}"
+  data-zt-cinema="{{ section.settings.enable_cinema | default: true }}"
+  data-zt-intensity="{{ section.settings.motion_intensity | default: 'cinematic' }}"
   tabindex="0"
   role="region"
   aria-label="{{ section.settings.heading | default: 'Cairo Runway Edit' | escape }}"
@@ -258,6 +260,9 @@
   if (!customElements.get('ziad-runway')) {
     customElements.define('ziad-runway', class extends HTMLElement {
       connectedCallback() {
+        this.abortController?.abort();
+        this.abortController = new AbortController();
+        const { signal } = this.abortController;
         this.looks = [...this.querySelectorAll('[data-runway-look]')];
         if (!this.looks.length) return;
         this.index = 0;
@@ -269,21 +274,32 @@
         this.linkEl = this.querySelector('[data-runway-link]');
 
         this.looks.forEach((look, i) => {
-          look.addEventListener('click', () => { this.index = i; this.render(); });
+          look.addEventListener('click', () => { this.index = i; this.render(); }, { signal });
         });
         this.querySelector('[data-runway-prev]')?.addEventListener('click', () => {
           this.index = (this.index - 1 + this.looks.length) % this.looks.length;
           this.render();
-        });
+        }, { signal });
         this.querySelector('[data-runway-next]')?.addEventListener('click', () => {
           this.index = (this.index + 1) % this.looks.length;
           this.render();
-        });
+        }, { signal });
         this.addEventListener('keydown', (e) => {
           if (e.key === 'ArrowRight') { this.index = (this.index + 1) % this.looks.length; this.render(); }
           if (e.key === 'ArrowLeft') { this.index = (this.index - 1 + this.looks.length) % this.looks.length; this.render(); }
-        });
+        }, { signal });
+        document.addEventListener('shopify:block:select', (e) => {
+          const idx = this.looks.indexOf(e.target);
+          if (idx >= 0) {
+            this.index = idx;
+            this.render();
+          }
+        }, { signal });
         this.render();
+      }
+
+      disconnectedCallback() {
+        this.abortController?.abort();
       }
 
       render() {
@@ -300,7 +316,8 @@
           this.imgEl.alt = active.dataset.title || '';
           this.imgEl.hidden = false;
         }
-        const lefts = ['52%', '34%', '18%', '4%', '0%', '0%'];
+        const isMobile = window.matchMedia?.('(max-width: 749px)')?.matches;
+        const lefts = isMobile ? ['38%', '24%', '12%', '4%', '0%', '0%'] : ['52%', '34%', '18%', '4%', '0%', '0%'];
         const scales = [1, 0.82, 0.66, 0.52, 0.42, 0.36];
         const blurs = ['0px', '1px', '2.5px', '4px', '5px', '6px'];
         const opacities = [1, 0.9, 0.68, 0.42, 0.25, 0.15];
@@ -326,7 +343,19 @@
     { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Interactive Lookbook · Click any look" },
     { "type": "text", "id": "heading", "label": "Heading", "default": "Cairo Runway Edit" },
     { "type": "collection", "id": "collection", "label": "Fallback collection" },
-    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" }
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "checkbox", "id": "enable_cinema", "label": "Enable cinematic motion", "default": true },
+    {
+      "type": "select",
+      "id": "motion_intensity",
+      "label": "Motion intensity",
+      "default": "cinematic",
+      "options": [
+        { "value": "subtle", "label": "Subtle" },
+        { "value": "editorial", "label": "Editorial" },
+        { "value": "cinematic", "label": "Cinematic" }
+      ]
+    }
   ],
   "blocks": [
     {

@@ -16,7 +16,7 @@
     color: var(--hero-copy);
   }
 {% endstyle %}
-<section class="zt-hero color-{{ section.settings.color_scheme }}" aria-labelledby="ZiadHeroHeading-{{ section.id }}">
+<section class="zt-hero color-{{ section.settings.color_scheme }}" data-zt-cinema="{{ section.settings.enable_cinema | default: true }}" data-zt-intensity="{{ section.settings.motion_intensity | default: 'cinematic' }}" aria-labelledby="ZiadHeroHeading-{{ section.id }}">
   <ziad-hero-media class="zt-hero__visual">
     {% render 'ziad-hero-media',
       viewport: 'desktop',
@@ -148,7 +148,19 @@
     { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Textured knits and easy layers for Cairo’s cooler days.</p>" },
     { "type": "text", "id": "button_label", "label": "Button label", "default": "Shop FW27" },
     { "type": "url", "id": "button_link", "label": "Button link" },
-    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" }
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "checkbox", "id": "enable_cinema", "label": "Enable cinematic motion", "default": true },
+    {
+      "type": "select",
+      "id": "motion_intensity",
+      "label": "Motion intensity",
+      "default": "cinematic",
+      "options": [
+        { "value": "subtle", "label": "Subtle" },
+        { "value": "editorial", "label": "Editorial" },
+        { "value": "cinematic", "label": "Cinematic" }
+      ]
+    }
   ],
   "presets": [{ "name": "Ziad responsive hero" }]
 }

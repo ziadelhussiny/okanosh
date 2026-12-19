@@ -2112,7 +2112,14 @@ ziad-masthead :focus-visible,
     border: 0;
     border-radius: 0;
     background: transparent;
+    color: var(--zm-ink);
     font-size: 10px;
+  }
+
+  .zm-compact-nav .zm-nav-link.is-current {
+    background: transparent;
+    color: var(--zm-deep);
+    border-bottom: 1px solid var(--zm-deep);
   }
 
   .zm-compact-nav .zm-nav-link:hover {

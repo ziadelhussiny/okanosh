@@ -1,0 +1,197 @@
+{%- liquid
+  assign meta_cat = piece.metafields.custom.look_category.value | default: '' | strip | downcase
+  assign meta_sub = piece.metafields.custom.look_subcategory.value | default: '' | strip | downcase
+  assign meta_style = piece.metafields.custom.look_style.value | join: ',' | default: piece.metafields.custom.look_style.value | default: '' | strip | downcase
+  assign meta_fabric = piece.metafields.custom.look_fabric.value | default: '' | strip | downcase
+  assign meta_texture = piece.metafields.custom.look_texture.value | default: '' | strip | downcase
+  assign meta_fit = piece.metafields.custom.look_fit.value | default: '' | strip | downcase
+  assign meta_pattern = piece.metafields.custom.look_pattern.value | default: '' | strip | downcase
+  assign meta_season = piece.metafields.custom.look_season.value | join: ',' | default: piece.metafields.custom.look_season.value | default: '' | strip | downcase
+  assign meta_occasion = piece.metafields.custom.look_occasion.value | join: ',' | default: piece.metafields.custom.look_occasion.value | default: '' | strip | downcase
+  assign meta_formality = piece.metafields.custom.look_formality.value | default: '' | strip | downcase
+  assign meta_set_id = piece.metafields.custom.look_set_id.value | default: '' | strip
+  assign meta_colour_family = piece.metafields.custom.look_colour_family.value | default: '' | strip | downcase
+  assign meta_colour_val = piece.metafields.custom.look_colour_value.value | default: '' | strip
+
+  assign struct_cat = piece.category.name | default: '' | strip | downcase
+  assign raw_type = piece.type | default: '' | strip | downcase
+  assign raw_tags = piece.tags | join: ' ' | downcase
+  assign raw_cols = piece.collections | map: 'handle' | join: ' ' | downcase
+  assign raw_desc = piece.description | strip_html | downcase | truncate: 280
+  assign tokens = raw_type | append: ' ' | append: raw_tags | append: ' ' | append: piece.title | handleize | replace: '-', ' '
+  assign all_text = tokens | append: ' ' | append: struct_cat | append: ' ' | append: raw_desc
+
+  capture resolved_cat
+    render 'ziad-look-category', piece: piece
+  endcapture
+  assign resolved_cat = resolved_cat | strip
+
+  assign source = 'title'
+  assign confidence = 65
+  if meta_cat != blank
+    assign source = 'metafield'
+    assign confidence = 98
+  elsif struct_cat != blank
+    assign source = 'structured_category'
+    assign confidence = 90
+  elsif raw_type != blank
+    assign source = 'type'
+    assign confidence = 85
+  elsif raw_tags != blank
+    assign source = 'tags'
+    assign confidence = 78
+  elsif raw_cols != blank
+    assign source = 'collection'
+    assign confidence = 72
+  elsif resolved_cat == 'other'
+    assign source = 'fallback'
+    assign confidence = 35
+  endif
+
+  assign sub = meta_sub
+  if sub == blank
+    if tokens contains 'hoodie'
+      assign sub = 'hoodie'
+    elsif tokens contains 'sweatshirt'
+      assign sub = 'sweatshirt'
+    elsif tokens contains 'sweatpant' or tokens contains 'jogger'
+      assign sub = 'sweatpants'
+    elsif tokens contains 'jean' or tokens contains 'denim'
+      if resolved_cat == 'bottoms'
+        assign sub = 'jeans'
+      endif
+    elsif tokens contains 'cargo'
+      assign sub = 'cargo'
+    elsif tokens contains 'trouser' or tokens contains 'wide leg' or tokens contains 'palazzo'
+      assign sub = 'trousers'
+    elsif tokens contains 'skirt'
+      assign sub = 'skirt'
+    elsif tokens contains 'short'
+      assign sub = 'shorts'
+    elsif tokens contains 'blazer'
+      assign sub = 'blazer'
+    elsif tokens contains 'coat' or tokens contains 'trench'
+      assign sub = 'coat'
+    elsif tokens contains 'puffer'
+      assign sub = 'puffer'
+    elsif tokens contains 'vest'
+      assign sub = 'vest'
+    elsif tokens contains 'jacket'
+      assign sub = 'jacket'
+    elsif tokens contains 'cardigan'
+      assign sub = 'cardigan'
+    elsif tokens contains 'knit' or tokens contains 'pullover' or tokens contains 'sweater'
+      assign sub = 'knitwear'
+    elsif tokens contains 'blouse'
+      assign sub = 'blouse'
+    elsif tokens contains 'shirt'
+      assign sub = 'shirt'
+    elsif tokens contains 'tee' or tokens contains 'tshirt' or tokens contains 'tank'
+      assign sub = 'tshirt'
+    elsif resolved_cat == 'dresses'
+      assign sub = 'dress'
+    elsif resolved_cat == 'sets'
+      assign sub = 'set'
+    endif
+  endif
+
+  assign fabric = meta_fabric
+  if fabric == blank
+    if all_text contains 'linen'
+      assign fabric = 'linen'
+    elsif all_text contains 'wool'
+      assign fabric = 'wool'
+    elsif all_text contains 'denim'
+      assign fabric = 'denim'
+    elsif all_text contains 'suede'
+      assign fabric = 'suede'
+    elsif all_text contains 'crochet'
+      assign fabric = 'crochet'
+    elsif all_text contains 'ribbed' or all_text contains 'knit'
+      assign fabric = 'knit'
+    elsif all_text contains 'flannel'
+      assign fabric = 'flannel'
+    elsif all_text contains 'cotton'
+      assign fabric = 'cotton'
+    elsif all_text contains 'satin' or all_text contains 'silk'
+      assign fabric = 'satin'
+    endif
+  endif
+
+  assign fit = meta_fit
+  if fit == blank
+    if all_text contains 'oversized' or all_text contains 'relaxed' or all_text contains 'wide leg' or all_text contains 'wide-leg'
+      assign fit = 'relaxed'
+    elsif all_text contains 'cropped'
+      assign fit = 'cropped'
+    elsif all_text contains 'tailored' or all_text contains 'straight' or all_text contains 'classic'
+      assign fit = 'tailored'
+    elsif all_text contains 'fitted' or all_text contains 'ribbed' or all_text contains 'wrap'
+      assign fit = 'fitted'
+    else
+      assign fit = 'regular'
+    endif
+  endif
+
+  assign pattern = meta_pattern
+  if pattern == blank
+    if all_text contains 'floral' or all_text contains 'burnout'
+      assign pattern = 'floral'
+    elsif all_text contains 'striped' or all_text contains 'stripe'
+      assign pattern = 'striped'
+    elsif all_text contains 'checkered' or all_text contains 'plaid'
+      assign pattern = 'checkered'
+    elsif all_text contains 'beaded' or all_text contains 'embroidered' or all_text contains 'swirl' or all_text contains 'patch' or all_text contains 'fringe'
+      assign pattern = 'embellished'
+    else
+      assign pattern = 'solid'
+    endif
+  endif
+
+  assign style = meta_style
+  if style == blank
+    if resolved_cat == 'sets' or sub == 'hoodie' or sub == 'sweatpants'
+      assign style = 'lounge'
+    elsif pattern == 'embellished' or pattern == 'floral' or fabric == 'crochet' or fabric == 'suede'
+      assign style = 'statement'
+    elsif sub == 'blazer' or sub == 'trousers' or sub == 'shirt' or fit == 'tailored'
+      assign style = 'tailored'
+    else
+      assign style = 'casual'
+    endif
+  endif
+
+  assign season = meta_season
+  if season == blank
+    if raw_cols contains 'summer-collection' or fabric == 'linen' or fabric == 'crochet' or sub == 'tshirt' or sub == 'shorts'
+      assign season = 'summer'
+    elsif raw_cols contains 'fw-27' or fabric == 'wool' or fabric == 'flannel' or sub == 'coat' or sub == 'puffer' or sub == 'hoodie' or sub == 'knitwear'
+      assign season = 'winter'
+    else
+      assign season = 'all'
+    endif
+  endif
+
+  assign formality = meta_formality
+  if formality == blank
+    if sub == 'blazer' or sub == 'trousers' or sub == 'dress'
+      assign formality = 'smart'
+    elsif resolved_cat == 'sets' or sub == 'hoodie' or sub == 'sweatpants'
+      assign formality = 'relaxed'
+    else
+      assign formality = 'everyday'
+    endif
+  endif
+
+  assign occasion = meta_occasion
+  if occasion == blank
+    if formality == 'smart'
+      assign occasion = 'evening,work'
+    elsif formality == 'relaxed'
+      assign occasion = 'lounge,weekend'
+    else
+      assign occasion = 'everyday,weekend'
+    endif
+  endif
+-%}
+{"category":{{ resolved_cat | json }},"subcategory":{{ sub | json }},"style":{{ style | json }},"fabric":{{ fabric | json }},"texture":{{ meta_texture | default: fabric | json }},"fit":{{ fit | json }},"pattern":{{ pattern | json }},"season":{{ season | json }},"occasion":{{ occasion | json }},"formality":{{ formality | json }},"setId":{{ meta_set_id | json }},"colourFamily":{{ meta_colour_family | json }},"colourValue":{{ meta_colour_val | json }},"confidence":{{ confidence }},"source":{{ source | json }}}

@@ -27,6 +27,20 @@
   if limit > 4
     assign limit = 4
   endif
+  assign pool_limit = limit | plus: 4
+  if pool_limit > 8
+    assign pool_limit = 8
+  endif
+  assign fallback_level = 3
+  if product.metafields.custom.complete_the_look.value != blank
+    assign fallback_level = 1
+  elsif pair_handles != blank
+    assign fallback_level = 2
+  endif
+  capture anchor_meta
+    render 'ziad-look-meta', piece: product
+  endcapture
+  assign anchor_meta = anchor_meta | strip
   assign look_choices = ''
   capture anchor_cat
     render 'ziad-look-category', piece: product
@@ -183,17 +197,16 @@
       {%- endfor -%}
     {%- endif -%}
 
-    {%- if shown < limit -%}
+    {%- if shown < pool_limit -%}
       {%- assign rescue_handles = 'fw-27,all' | split: ',' -%}
       {%- for piece in look_products -%}
-        {%- if shown >= limit -%}{% break %}{%- endif -%}
+        {%- if shown >= pool_limit -%}{% break %}{%- endif -%}
         {%- assign piece_key = piece.id | prepend: ',' | append: ',' -%}
         {%- if seen_ids contains piece_key or piece.available == false -%}{% continue -%}{%- endif -%}
         {%- capture piece_cat -%}{%- render 'ziad-look-category', piece: piece -%}{%- endcapture -%}
         {%- assign piece_cat = piece_cat | strip -%}
         {%- assign cat_key = piece_cat | prepend: ',' | append: ',' -%}
         {%- unless allowed_cats contains cat_key -%}{% continue -%}{%- endunless -%}
-        {%- if piece_cat != 'other' and used_cats contains cat_key -%}{% continue -%}{%- endif -%}
         {%- assign piece_words = piece.title | handleize | split: '-' -%}
         {%- assign piece_core = '' -%}
         {%- for w in piece_words -%}
@@ -220,16 +233,15 @@
         {% render 'ziad-complete-look-piece', piece: piece, section_id: section.id, show_stock: show_stock %}
       {%- endfor -%}
       {%- for r_handle in rescue_handles -%}
-        {%- if shown >= limit -%}{% break %}{%- endif -%}
+        {%- if shown >= pool_limit -%}{% break %}{%- endif -%}
         {%- for piece in catalog[r_handle].products limit: 48 -%}
-          {%- if shown >= limit -%}{% break %}{%- endif -%}
+          {%- if shown >= pool_limit -%}{% break %}{%- endif -%}
           {%- assign piece_key = piece.id | prepend: ',' | append: ',' -%}
           {%- if seen_ids contains piece_key or piece.available == false -%}{% continue -%}{%- endif -%}
           {%- capture piece_cat -%}{%- render 'ziad-look-category', piece: piece -%}{%- endcapture -%}
           {%- assign piece_cat = piece_cat | strip -%}
           {%- assign cat_key = piece_cat | prepend: ',' | append: ',' -%}
           {%- unless allowed_cats contains cat_key -%}{% continue -%}{%- endunless -%}
-          {%- if piece_cat != 'other' and used_cats contains cat_key -%}{% continue -%}{%- endif -%}
           {%- assign piece_words = piece.title | handleize | split: '-' -%}
           {%- assign piece_core = '' -%}
           {%- for w in piece_words -%}
@@ -273,6 +285,15 @@
     data-cart-url="{{ cart_url }}"
     data-match-by-color="{{ match_by_color }}"
     data-size-sync="{{ size_sync }}"
+    data-limit="{{ limit }}"
+    data-mode="{{ section.settings.recommendation_mode | default: 'outfit' }}"
+    data-show-reasons="{{ section.settings.show_reasons | default: true }}"
+    data-color-priority="{{ section.settings.color_priority | default: 25 }}"
+    data-set-priority="{{ section.settings.set_priority | default: 15 }}"
+    data-style-priority="{{ section.settings.style_priority | default: 15 }}"
+    data-debug-mode="{{ section.settings.debug_mode | default: false }}"
+    data-fallback-level="{{ fallback_level }}"
+    data-anchor-meta="{{ anchor_meta | escape }}"
     role="region"
     aria-labelledby="OutfitTitle-{{ section.id }}"
   >
@@ -281,7 +302,13 @@
         <div class="zt-outfit__intro-copy">
           <p class="zt-outfit__eyebrow">Make it your own &middot; Curated pairing</p>
           <h2 id="OutfitTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
-          <p>Pieces matched to your active shade and size. Select any combination to add together.</p>
+          <p>Pieces matched to your active shade and silhouette. Select any combination to add together.</p>
+          {%- if section.settings.show_mode_tabs != false -%}
+            <div class="zt-outfit__modes" data-look-mode-tabs role="tablist" aria-label="Recommendation mode">
+              <button type="button" role="tab" data-look-mode="outfit" aria-selected="{% if section.settings.recommendation_mode != 'alternatives' %}true{% else %}false{% endif %}">Complete outfit</button>
+              <button type="button" role="tab" data-look-mode="alternatives" aria-selected="{% if section.settings.recommendation_mode == 'alternatives' %}true{% else %}false{% endif %}">Styling alternatives</button>
+            </div>
+          {%- endif -%}
         </div>
         <button type="button" class="zt-outfit__view" data-look-view aria-pressed="false" hidden>
           <span class="zt-outfit__view-opt zt-outfit__view-opt--primary">Styled on model</span>
@@ -323,6 +350,12 @@
         <ul class="zt-outfit__board-items" data-look-board-items aria-label="Pieces to add" hidden></ul>
         <p class="zt-outfit__board-empty" data-look-board-empty hidden>Pieces you select will appear here.</p>
       </aside>
+      {%- if section.settings.debug_mode -%}
+        <details class="zt-outfit__debug" data-look-debug>
+          <summary>Developer Look Engine Debug</summary>
+          <pre data-look-debug-body></pre>
+        </details>
+      {%- endif -%}
     </div>
   </ziad-complete-look>
 {%- endif -%}

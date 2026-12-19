@@ -67,6 +67,14 @@ if (!customElements.get('media-gallery')) {
           if (this.elements.viewer.slider) this.elements.viewer.resetPages();
         }
 
+        if (window.gsap && !window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) {
+          window.gsap.fromTo(
+            activeMedia,
+            { clipPath: 'inset(0 0 8% 0)', opacity: 0.72 },
+            { clipPath: 'inset(0 0 0% 0)', opacity: 1, duration: 0.45, ease: 'power3.out', clearProps: 'clipPath,opacity' }
+          );
+        }
+
         this.preventStickyHeader();
         window.setTimeout(() => {
           if (!this.mql.matches || this.elements.thumbnails) {

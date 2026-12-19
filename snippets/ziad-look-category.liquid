@@ -1,9 +1,14 @@
 {%- liquid
+  assign explicit = piece.metafields.custom.look_category.value | default: '' | strip | downcase
+  assign struct_cat = piece.category.name | default: '' | strip | downcase
   assign handles = piece.collections | map: 'handle'
-  assign text_tokens = piece.type | append: ' ' | append: piece.title | handleize | split: '-'
+  assign joined_tags = piece.tags | join: ' '
+  assign text_tokens = piece.type | append: ' ' | append: struct_cat | append: ' ' | append: joined_tags | append: ' ' | append: piece.title | handleize | split: '-'
   assign cat = 'other'
 
-  if text_tokens contains 'set' or text_tokens contains 'sets' or text_tokens contains 'coord' or text_tokens contains 'pajama' or text_tokens contains 'loungewear'
+  if explicit != blank
+    assign cat = explicit
+  elsif text_tokens contains 'set' or text_tokens contains 'sets' or text_tokens contains 'coord' or text_tokens contains 'pajama' or text_tokens contains 'loungewear'
     assign cat = 'sets'
   elsif text_tokens contains 'dress' or text_tokens contains 'dresses' or text_tokens contains 'gown' or text_tokens contains 'jumpsuit' or text_tokens contains 'romper'
     assign cat = 'dresses'

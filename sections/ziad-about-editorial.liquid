@@ -1,4 +1,4 @@
-<section class="zt-about color-{{ section.settings.color_scheme }}" aria-labelledby="AboutHeading-{{ section.id }}">
+<section class="zt-about color-{{ section.settings.color_scheme }}" data-zt-cinema="{{ section.settings.enable_cinema | default: true }}" data-zt-intensity="{{ section.settings.motion_intensity | default: 'cinematic' }}" aria-labelledby="AboutHeading-{{ section.id }}">
   <div class="zt-about__inner">
     <header class="zt-about__header">
       {%- if section.settings.eyebrow != blank -%}
@@ -113,7 +113,7 @@
     height: auto;
     aspect-ratio: 4 / 5;
     object-fit: cover;
-    object-position: 50% 22%;
+    object-position: 50% 8%;
   }
 
   .zt-about__story h2 {
@@ -220,7 +220,19 @@
     { "type": "richtext", "id": "text", "label": "Story text", "default": "<p>At Okanosh, we create clothing that blends everyday comfort with refined, effortless style. Each piece is designed to elevate your wardrobe while helping you feel confident and at ease in your daily life.</p>" },
     { "type": "text", "id": "button_label", "label": "Button label", "default": "Explore the collection" },
     { "type": "url", "id": "button_link", "label": "Button link" },
-    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" }
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "checkbox", "id": "enable_cinema", "label": "Enable cinematic motion", "default": true },
+    {
+      "type": "select",
+      "id": "motion_intensity",
+      "label": "Motion intensity",
+      "default": "cinematic",
+      "options": [
+        { "value": "subtle", "label": "Subtle" },
+        { "value": "editorial", "label": "Editorial" },
+        { "value": "cinematic", "label": "Cinematic" }
+      ]
+    }
   ],
   "blocks": [
     {

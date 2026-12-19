@@ -1,3 +1,4 @@
+{%- unless section.settings.enabled == false -%}
 <div id="OkanoshCompleteLook">
 {{ 'ziad-complete-look.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'ziad-complete-look.js' | asset_url }}" defer="defer"></script>
@@ -56,6 +57,7 @@
   </product-recommendations>
 {%- endif -%}
 </div>
+{%- endunless -%}
 
 {% schema %}
 {
@@ -65,13 +67,30 @@
   "limit": 1,
   "enabled_on": { "templates": ["product"] },
   "settings": [
-    { "type": "text", "id": "heading", "label": "Heading", "default": "Complete the look" },
-    { "type": "collection", "id": "fallback_collection", "label": "Fallback collection", "info": "Used when the product has no curated pieces or complementary recommendations. Defaults to an Okanosh pairing collection based on the product." },
-    { "type": "range", "id": "product_limit", "label": "Pieces to show", "min": 2, "max": 5, "step": 1, "default": 3 },
+    { "type": "checkbox", "id": "enabled", "label": "Enable Complete the look", "default": true },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Complete the look." },
+    { "type": "collection", "id": "fallback_collection", "label": "Fallback collection", "info": "Used when the product has no curated pieces or complementary recommendations. Defaults to smart category pairing." },
+    { "type": "range", "id": "product_limit", "label": "Pieces to show", "min": 2, "max": 4, "step": 1, "default": 3 },
+    {
+      "type": "select",
+      "id": "recommendation_mode",
+      "label": "Default recommendation mode",
+      "default": "outfit",
+      "options": [
+        { "value": "outfit", "label": "Complete outfit (diverse categories)" },
+        { "value": "alternatives", "label": "Styling alternatives" }
+      ]
+    },
+    { "type": "checkbox", "id": "show_mode_tabs", "label": "Show Complete outfit / Styling alternatives tabs", "default": true },
+    { "type": "checkbox", "id": "show_reasons", "label": "Show styling explanations", "default": true },
     { "type": "checkbox", "id": "match_by_color", "label": "Suggest matching colours", "default": true },
     { "type": "checkbox", "id": "size_sync", "label": "Suggest the main product's size", "default": true },
     { "type": "checkbox", "id": "show_stock", "label": "Show low-stock notes", "default": true },
-    { "type": "text", "id": "bundle_discount", "label": "Outfit offer message", "info": "Only describe an offer already configured in Shopify Discounts." }
+    { "type": "range", "id": "color_priority", "label": "Colour harmony weight", "min": 10, "max": 35, "step": 5, "default": 25 },
+    { "type": "range", "id": "set_priority", "label": "Matching set bonus", "min": 5, "max": 25, "step": 5, "default": 15 },
+    { "type": "range", "id": "style_priority", "label": "Style compatibility weight", "min": 5, "max": 25, "step": 5, "default": 15 },
+    { "type": "text", "id": "bundle_discount", "label": "Outfit offer message", "info": "Only describe an offer already configured in Shopify Discounts." },
+    { "type": "checkbox", "id": "debug_mode", "label": "Developer debug mode", "default": false, "info": "Displays scoring breakdown for testing; keep disabled in production." }
   ],
   "presets": [{ "name": "Complete the look" }]
 }

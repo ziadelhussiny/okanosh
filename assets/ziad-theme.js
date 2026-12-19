@@ -558,6 +558,17 @@ document.addEventListener('click', (event) => {
 (() => {
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => document.documentElement.classList.add('fonts-ready'));
+  }
+  window.setTimeout(() => document.documentElement.classList.add('fonts-ready'), 1500);
+
+  document.querySelectorAll('.zt-hero__frame').forEach((frame) => {
+    frame.addEventListener('animationend', (e) => {
+      if (e.target === frame) frame.classList.add('is-in');
+    }, { once: true });
+  });
+
   if (!reduced && !document.querySelector('.zt-scroll-progress')) {
     const bar = document.createElement('div');
     bar.className = 'zt-scroll-progress';
@@ -578,60 +589,69 @@ document.addEventListener('click', (event) => {
     updateScroll();
   }
 
-  const targets = document.querySelectorAll(
-    '.zt-hero__content > *, .zt-collection-card, .zt-product-edit__item, .zt-review, .zt-piece-details__copy > *, .zt-outfit-piece, .collection-hero__text-wrapper > *, .zt-about__pillar, .product-grid .grid__item, .collection-list .grid__item, .zt-pdp-editorial .product__info-container > .product__title, .zt-pdp-editorial .product__info-container > .zt-pdp-specs, .zt-return__steps li, .cart-item'
-  );
-  if (!targets.length) return;
+  const targets = typeof window.gsap === 'undefined'
+    ? document.querySelectorAll(
+      '.zt-hero__content > *, .zt-collections__item, .zt-collection-card, .zt-product-edit__item, .zt-review, .zt-about__media, .zt-piece-details__media, .zt-piece-details__copy > *, .zt-outfit-piece, .collection-hero__text-wrapper > *, .zt-about__pillar, .collection-list .grid__item, .zt-return__steps li, .zpg-contact__detail, .zpg .zpg__card, .article-card-wrapper'
+    )
+    : [];
+  if (targets.length) {
+    targets.forEach((el, index) => {
+      el.classList.add('zt-reveal');
+      el.style.setProperty('--zt-stagger', `${Math.min((index % 5) * 50, 250)}ms`);
+      if (reduced) el.classList.add('is-revealed');
+    });
 
-  targets.forEach((el, index) => {
-    el.classList.add('zt-reveal');
-    el.style.setProperty('--zt-stagger', `${Math.min((index % 6) * 55, 330)}ms`);
-    if (reduced) el.classList.add('is-revealed');
-  });
+    if (reduced || !('IntersectionObserver' in window)) {
+      targets.forEach((el) => el.classList.add('is-revealed'));
+    } else {
+      const observer = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('is-revealed');
+          observer.unobserve(entry.target);
+        }
+      }, { threshold: 0.06, rootMargin: '0px 0px -24px 0px' });
 
-  if (reduced || !('IntersectionObserver' in window)) {
-    targets.forEach((el) => el.classList.add('is-revealed'));
-    return;
+      targets.forEach((el) => observer.observe(el));
+
+      // Safety fallback so no element can remain hidden if observer misses
+      window.setTimeout(() => {
+        targets.forEach((el) => el.classList.add('is-revealed'));
+      }, 1200);
+    }
   }
 
-  const observer = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      entry.target.classList.add('is-revealed');
-      observer.unobserve(entry.target);
-    }
-  }, { threshold: 0.06, rootMargin: '0px 0px -24px 0px' });
+  // Scroll-driven word-by-word Manifesto fill fallback (only when GSAP is absent)
+  if (typeof window.gsap === 'undefined') {
+    document.querySelectorAll('[data-manifesto-text]').forEach((el) => {
+      if (el.closest('[data-zt-cinema="false"]')) return;
+      const words = el.textContent.trim().split(/\s+/).filter(Boolean);
+      if (!words.length) return;
+      const spans = words.map((word, idx) => {
+        const span = document.createElement('span');
+        span.className = 'zt-manifesto__word';
+        span.textContent = idx < words.length - 1 ? `${word} ` : word;
+        if (reduced) span.classList.add('is-lit');
+        return span;
+      });
+      el.replaceChildren(...spans);
+      if (reduced) return;
 
-  targets.forEach((el) => observer.observe(el));
-
-  // Safety fallback so no element can remain hidden if observer misses
-  window.setTimeout(() => {
-    targets.forEach((el) => el.classList.add('is-revealed'));
-  }, 1200);
-
-  // Scroll-driven word-by-word Manifesto fill
-  document.querySelectorAll('[data-manifesto-text]').forEach((el) => {
-    const words = el.textContent.trim().split(/\s+/).filter(Boolean);
-    if (!words.length) return;
-    const spans = words.map((word, idx) => {
-      const span = document.createElement('span');
-      span.className = 'zt-manifesto__word';
-      span.textContent = idx < words.length - 1 ? `${word} ` : word;
-      if (reduced) span.classList.add('is-lit');
-      return span;
+      let rafId = 0;
+      const updateWords = () => {
+        rafId = 0;
+        const rect = el.getBoundingClientRect();
+        const progress = Math.min(1, Math.max(0, (window.innerHeight * 0.78 - rect.top) / Math.max(1, rect.height + window.innerHeight * 0.32)));
+        const litCount = Math.round(progress * spans.length);
+        spans.forEach((span, idx) => span.classList.toggle('is-lit', idx < litCount));
+      };
+      window.addEventListener('scroll', () => {
+        if (rafId) return;
+        rafId = window.requestAnimationFrame(updateWords);
+      }, { passive: true });
+      updateWords();
     });
-    el.replaceChildren(...spans);
-    if (reduced) return;
-
-    const updateWords = () => {
-      const rect = el.getBoundingClientRect();
-      const progress = Math.min(1, Math.max(0, (window.innerHeight * 0.78 - rect.top) / Math.max(1, rect.height + window.innerHeight * 0.32)));
-      const litCount = Math.round(progress * spans.length);
-      spans.forEach((span, idx) => span.classList.toggle('is-lit', idx < litCount));
-    };
-    window.addEventListener('scroll', () => window.requestAnimationFrame(updateWords), { passive: true });
-    updateWords();
-  });
+  }
   // Collection On-model / Garment view toggle
   document.addEventListener('click', (event) => {
     const viewBtn = event.target.closest('[data-collection-view]');

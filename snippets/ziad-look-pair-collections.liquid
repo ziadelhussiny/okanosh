@@ -1,9 +1,12 @@
 {%- liquid
+  assign explicit_pairs = piece.metafields.custom.look_pairings.value | join: ',' | default: '' | strip
   assign handles = piece.collections | map: 'handle'
   assign words = piece.type | append: ' ' | append: piece.title | handleize | split: '-'
   assign pairings = ''
 
-  if handles contains 'sets' or handles contains 'loungewear' or words contains 'set'
+  if explicit_pairs != blank
+    assign pairings = explicit_pairs
+  elsif handles contains 'sets' or handles contains 'loungewear' or words contains 'set'
     assign pairings = 'jackets,cardigans'
   elsif handles contains 'dresses' or words contains 'dress' or words contains 'dresses'
     assign pairings = 'cardigans,jackets'

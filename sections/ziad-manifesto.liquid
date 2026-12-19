@@ -1,4 +1,4 @@
-<section class="zt-manifesto" data-zt-manifesto aria-label="Brand manifesto">
+<section class="zt-manifesto" data-zt-manifesto data-zt-cinema="{{ section.settings.enable_cinema | default: true }}" data-zt-intensity="{{ section.settings.motion_intensity | default: 'cinematic' }}" aria-label="Brand manifesto">
   <div class="zt-manifesto__bar">
     <span>{{ section.settings.left_label | escape }}</span>
     <span class="zt-manifesto__scroll">{{ section.settings.center_label | escape }}</span>
@@ -76,7 +76,19 @@
     { "type": "text", "id": "center_label", "label": "Center label", "default": "Scroll to read" },
     { "type": "text", "id": "right_label", "label": "Right label", "default": "Okanosh House" },
     { "type": "textarea", "id": "statement", "label": "Manifesto statement", "default": "We believe the strongest wardrobes are built through ease, not excess. Every silhouette is cut to move with you, hold its form, and feel unmistakably yours." },
-    { "type": "text", "id": "subline", "label": "Subline", "default": "Contemporary Egyptian womenswear for the young, confident, and expressive woman." }
+    { "type": "text", "id": "subline", "label": "Subline", "default": "Contemporary Egyptian womenswear for the young, confident, and expressive woman." },
+    { "type": "checkbox", "id": "enable_cinema", "label": "Enable cinematic motion", "default": true },
+    {
+      "type": "select",
+      "id": "motion_intensity",
+      "label": "Motion intensity",
+      "default": "cinematic",
+      "options": [
+        { "value": "subtle", "label": "Subtle" },
+        { "value": "editorial", "label": "Editorial" },
+        { "value": "cinematic", "label": "Cinematic" }
+      ]
+    }
   ],
   "presets": [{ "name": "Okanosh Manifesto" }]
 }

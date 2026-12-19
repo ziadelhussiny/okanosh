@@ -335,7 +335,7 @@ test('build the look displays all pairing cards in a grid with segmented model/g
   assert.match(piece, /zt-outfit-piece__badge/);
   assert.match(css, /\.zt-outfit__cards\s*\{[^}]*grid-template-columns:/s);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
-  assert.match(js, /card\.hidden\s*=\s*false/);
+  assert.match(js, /piece\.card\.hidden\s*=\s*!chosenSet\.has\(piece\)/);
 });
 
 test('sticky purchase bar hides when footer enters viewport and editorial motion respects reduced motion', async () => {
@@ -407,4 +407,58 @@ test('smart complete the look excludes same-category items and sibling colourway
   assert.doesNotMatch(pairs, /fw-27,new-arrivals,bestsellers,all/);
   assert.doesNotMatch(colBanner, /\{%-?\s*for\s+[^%]*\|/);
   assert.match(css, /grid-template-columns:\s*repeat\(12,\s*minmax\(0,\s*1fr\)\)/);
+});
+
+test('intelligent complete the look engine supports metafield hierarchy, weighted 0-100 scoring, modes, and debug settings', async () => {
+  const [meta, section, board, piece, js] = await Promise.all([
+    read('snippets/ziad-look-meta.liquid'),
+    read('sections/ziad-complete-look.liquid'),
+    read('snippets/ziad-complete-look.liquid'),
+    read('snippets/ziad-complete-look-piece.liquid'),
+    read('assets/ziad-complete-look.js'),
+  ]);
+
+  assert.match(meta, /custom\.look_category/);
+  assert.match(meta, /custom\.look_set_id/);
+  assert.match(meta, /structured_category/);
+  assert.match(board, /data-anchor-meta=/);
+  assert.match(board, /data-look-mode-tabs/);
+  assert.match(board, /data-look-debug/);
+  assert.match(piece, /data-look-meta=/);
+  assert.match(piece, /data-look-compare/);
+  assert.match(piece, /data-look-reason/);
+  assert.match(js, /SHADE_ALIASES/);
+  assert.match(js, /scoreColorHarmony/);
+  assert.match(js, /scoreCandidate/);
+  assert.match(js, /rankAndAssemble/);
+  assert.match(section, /"id":\s*"recommendation_mode"/);
+  assert.match(section, /"id":\s*"debug_mode"/);
+  assert.match(section, /"id":\s*"color_priority"/);
+});
+
+test('Shopify-native GSAP cinematic layer supports Theme Editor lifecycle and reduced motion', async () => {
+  const [layout, cinema, hero, runway, manifesto, about] = await Promise.all([
+    read('layout/theme.liquid'),
+    read('assets/ziad-cinema.js'),
+    read('sections/ziad-hero.liquid'),
+    read('sections/ziad-runway.liquid'),
+    read('sections/ziad-manifesto.liquid'),
+    read('sections/ziad-about-editorial.liquid'),
+  ]);
+
+  assert.match(layout, /gsap\.min\.js/);
+  assert.match(layout, /ScrollTrigger\.min\.js/);
+  assert.match(layout, /ziad-cinema\.js/);
+  assert.match(cinema, /gsap\.context/);
+  assert.match(cinema, /gsap\.matchMedia/);
+  assert.match(cinema, /prefers-reduced-motion:\s*reduce/);
+  assert.match(cinema, /shopify:section:load/);
+  assert.match(cinema, /shopify:section:unload/);
+  assert.match(cinema, /shopify:section:reorder/);
+  assert.match(cinema, /shopify:block:select/);
+
+  for (const sec of [hero, runway, manifesto, about]) {
+    assert.match(sec, /"id":\s*"enable_cinema"/);
+    assert.match(sec, /"id":\s*"motion_intensity"/);
+  }
 });
