@@ -39,7 +39,11 @@
     {%- if request.design_mode and reviews == false -%}
       <p>Add a customer review in the theme editor to show this section on the storefront.</p>
     {%- elsif reviews == false -%}
-      <p class="zt-community__empty">Customer reviews are coming soon.</p>
+      <div class="zt-community__guide" aria-label="Explore Okanosh">
+        <a href="/pages/lookbook"><span>01</span><strong>Lookbook</strong><small>Explore styled seasonal silhouettes &rarr;</small></a>
+        <a href="/pages/fit-guide"><span>02</span><strong>Fit Guide</strong><small>Understand our cuts &amp; measurements &rarr;</small></a>
+        <a href="/pages/return-exchange"><span>03</span><strong>Easy Exchange</strong><small>Contact us within 24 hours &rarr;</small></a>
+      </div>
     {%- endif -%}
     {%- if section.settings.link_label != blank and section.settings.link != blank -%}
       <a class="zt-text-link zt-community__link" {% if section.settings.link != blank %}href="{{ section.settings.link }}"{% else %}role="link" aria-disabled="true"{% endif %}>

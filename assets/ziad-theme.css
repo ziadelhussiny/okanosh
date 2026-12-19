@@ -300,13 +300,55 @@ ziad-wishlist-drawer { display: block; }
   object-position: center 30%;
 }
 
-/* Blend the video into the adjoining color panel. */
+/* Blend the video seamlessly into the adjoining color panel. */
 .zt-hero__frame::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent 72%, var(--hero-panel, var(--ziad-accent)) 100%);
+  background:
+    linear-gradient(90deg, rgba(188, 121, 105, 0) 56%, rgba(188, 121, 105, .42) 82%, var(--hero-panel, var(--ziad-accent)) 100%),
+    linear-gradient(0deg, rgba(34, 23, 18, .28) 0%, transparent 28%);
   pointer-events: none;
+}
+
+.zt-hero__frame img,
+.zt-hero__frame video {
+  animation: zt-hero-media-settle 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes zt-hero-media-settle {
+  from { transform: scale(1.06); }
+  to { transform: scale(1); }
+}
+
+.zt-hero__content::before {
+  content: "FW27";
+  position: absolute;
+  right: var(--ziad-gutter);
+  bottom: clamp(1rem, 2.5vw, 2.8rem);
+  font-family: var(--font-heading-family, Georgia, serif);
+  font-size: clamp(9rem, 15vw, 21rem);
+  font-weight: 400;
+  line-height: .82;
+  letter-spacing: -.06em;
+  color: rgba(248, 243, 239, .09);
+  pointer-events: none;
+  user-select: none;
+}
+
+.zt-hero__button {
+  transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease;
+}
+.zt-hero__button svg {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.zt-hero__button:hover {
+  background: #221712;
+  color: #f8f3ef;
+  border-color: #221712;
+}
+.zt-hero__button:hover svg {
+  transform: translateX(5px);
 }
 
 .zt-hero__frame video {
@@ -1006,6 +1048,47 @@ ziad-wishlist-drawer { display: block; }
   .zt-collection-card__label::after { display: none; }
 }
 
+.zt-marquee {
+  overflow: hidden;
+  background: #352a25;
+  color: #f8f3ef;
+  padding-block: 1.4rem;
+  border-block: 1px solid rgba(248, 243, 239, .14);
+}
+.zt-marquee__track {
+  display: flex;
+  width: max-content;
+  animation: zt-marquee-scroll 34s linear infinite;
+}
+.zt-marquee:hover .zt-marquee__track {
+  animation-play-state: paused;
+}
+.zt-marquee__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.2rem;
+  padding-inline-end: 2.2rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.zt-marquee__item strong {
+  font-family: var(--font-heading-family, Georgia, serif);
+  font-size: 1.6rem;
+  font-weight: 400;
+  letter-spacing: -.01em;
+  text-transform: none;
+}
+.zt-marquee__sep {
+  color: #bc7969;
+}
+@keyframes zt-marquee-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
 .zt-home-message { border-block-start: 1px solid var(--ziad-rule); }
 .zt-home-message__inner { padding-block: clamp(3.2rem, 6vw, 8rem); }
 .zt-home-message__inner .rte { max-width: 52ch; }
@@ -1106,6 +1189,53 @@ ziad-wishlist-drawer { display: block; }
   background: #f2eae3;
   border-block: 1px solid var(--ziad-rule);
 }
+.zt-community__guide {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 120rem;
+  margin: 0 auto;
+  border: 1px solid var(--ziad-rule);
+  background: var(--ziad-background);
+}
+.zt-community__guide a {
+  display: grid;
+  gap: .5rem;
+  padding: clamp(2.2rem, 3vw, 3.2rem);
+  color: var(--ziad-ink);
+  text-decoration: none;
+  transition: background-color 180ms ease;
+}
+.zt-community__guide a + a {
+  border-inline-start: 1px solid var(--ziad-rule);
+}
+.zt-community__guide a:hover {
+  background: #efe3d9;
+}
+.zt-community__guide span {
+  color: #8c4a3d;
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: .14em;
+  font-variant-numeric: tabular-nums;
+}
+.zt-community__guide strong {
+  font-family: var(--font-heading-family, Georgia, serif);
+  font-size: 2.2rem;
+  font-weight: 400;
+  letter-spacing: -.02em;
+}
+.zt-community__guide small {
+  color: #645047;
+  font-size: 1.35rem;
+}
+@media screen and (max-width: 749px) {
+  .zt-community__guide { grid-template-columns: 1fr; }
+  .zt-community__guide a + a {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--ziad-rule);
+  }
+}
+
 .zt-community__empty {
   max-width: 44ch;
   margin: 0 auto;
@@ -1450,9 +1580,15 @@ ziad-wishlist-drawer { display: block; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .zt-marquee__track,
+  .zt-hero__frame img,
+  .zt-hero__frame video,
   .header__menu-item span::after,
   .zt-hero__content > *,
   .zt-collection-card img,
+  .zt-collection-card__label::after,
+  .zt-hero__button,
+  .zt-hero__button svg,
   .card-wrapper .media > img,
   .zt-product-edit__item .media > img,
   .zt-reveal { animation: none; transition: none; opacity: 1; transform: none; }

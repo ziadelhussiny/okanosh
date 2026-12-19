@@ -1,20 +1,39 @@
 <section class="zt-home-message zt-home-message--{{ section.settings.layout }} color-{{ section.settings.color_scheme }} gradient">
-  <div class="page-width zt-home-message__inner">
-    <div>
-      {% if section.settings.eyebrow != blank %}
-        <p class="zt-eyebrow">{{ section.settings.eyebrow | escape }}</p>
-      {% endif %}
-      <h2 class="zt-display">{{ section.settings.heading | escape }}</h2>
+  {%- if section.settings.layout == 'strip' -%}
+    <div class="zt-marquee" aria-label="{{ section.settings.heading | escape }}">
+      <div class="zt-marquee__track">
+        {%- for i in (1..6) -%}
+          <span class="zt-marquee__item"{% if i > 1 %} aria-hidden="true"{% endif %}>
+            <strong>{{ section.settings.heading | escape }}</strong>
+            <span class="zt-marquee__sep">&mdash;</span>
+            <span>Cairo Atelier</span>
+            <span class="zt-marquee__sep">&mdash;</span>
+            <span>Complimentary delivery over 3,000 L.E.</span>
+            <span class="zt-marquee__sep">&mdash;</span>
+            <span>24h easy exchange</span>
+            <span class="zt-marquee__sep">&mdash;</span>
+          </span>
+        {%- endfor -%}
+      </div>
     </div>
-    <div>
-      {% if section.settings.text != blank %}
-        <div class="rte">{{ section.settings.text }}</div>
-      {% endif %}
-      {% if section.settings.link != blank and section.settings.link_label != blank %}
-        <a class="zt-text-link" href="{{ section.settings.link }}">{{ section.settings.link_label | escape }} →</a>
-      {% endif %}
+  {%- else -%}
+    <div class="page-width zt-home-message__inner">
+      <div>
+        {% if section.settings.eyebrow != blank %}
+          <p class="zt-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        {% endif %}
+        <h2 class="zt-display">{{ section.settings.heading | escape }}</h2>
+      </div>
+      <div>
+        {% if section.settings.text != blank %}
+          <div class="rte">{{ section.settings.text }}</div>
+        {% endif %}
+        {% if section.settings.link != blank and section.settings.link_label != blank %}
+          <a class="zt-text-link" href="{{ section.settings.link }}">{{ section.settings.link_label | escape }} →</a>
+        {% endif %}
+      </div>
     </div>
-  </div>
+  {%- endif -%}
 </section>
 
 {% schema %}
