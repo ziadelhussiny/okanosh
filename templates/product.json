@@ -162,7 +162,7 @@
       "settings": {
         "heading": "Complete the look",
         "fallback_collection": "",
-        "product_limit": 3,
+        "product_limit": 5,
         "match_by_color": true,
         "size_sync": true,
         "show_stock": true,
