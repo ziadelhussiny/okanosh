@@ -459,6 +459,10 @@
   .zt-outfit__layout { grid-template-columns: minmax(0, 1fr); }
 }
 
+@media (min-width: 550px) {
+  .zt-outfit__choices { display: none; }
+}
+
 @media (max-width: 549px) {
   .zt-outfit__cards {
     display: flex;
