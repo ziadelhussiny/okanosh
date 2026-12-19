@@ -1,14 +1,27 @@
 {%- liquid
   assign score = 0
+  assign neutrals = 'black,white,ivory,cream,beige,grey,charcoal,navy,brown,denim,indigo,sand,taupe,ecru,stone' | split: ','
+  assign warm_tones = 'red,coral,terracotta,brown,camel,tan,beige,cream,ivory,burgundy,maroon,orange,yellow,mocha,rust,olive,khaki,sand' | split: ','
+  assign cool_tones = 'black,grey,charcoal,navy,blue,indigo,denim,silver,green,sage,white,mint,slate' | split: ','
+  assign anchor_family = ''
+  if warm_tones contains anchor_shade
+    assign anchor_family = 'warm'
+  elsif cool_tones contains anchor_shade
+    assign anchor_family = 'cool'
+  endif
+
   if anchor_shade != blank
     capture named_shade
       render 'ziad-look-colour', piece: piece
     endcapture
     assign named_shade = named_shade | strip | downcase | replace: 'gray', 'grey'
-    assign neutrals = 'black,white,ivory,cream,beige,grey,charcoal,navy,brown' | split: ','
     if named_shade == anchor_shade
-      assign score = 2
+      assign score = 3
     elsif neutrals contains named_shade
+      assign score = 2
+    elsif anchor_family == 'warm' and warm_tones contains named_shade
+      assign score = 1
+    elsif anchor_family == 'cool' and cool_tones contains named_shade
       assign score = 1
     endif
 
@@ -29,9 +42,13 @@
         endunless
         assign variant_shade = variant.options[shade_index] | strip | downcase | replace: 'gray', 'grey'
         if variant_shade == anchor_shade
-          assign score = 2
+          assign score = 3
           break
-        elsif neutrals contains variant_shade
+        elsif neutrals contains variant_shade and score < 2
+          assign score = 2
+        elsif anchor_family == 'warm' and warm_tones contains variant_shade and score < 1
+          assign score = 1
+        elsif anchor_family == 'cool' and cool_tones contains variant_shade and score < 1
           assign score = 1
         endif
       endfor

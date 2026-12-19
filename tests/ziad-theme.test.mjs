@@ -401,6 +401,7 @@ test('smart complete the look excludes same-category items and sibling colourway
   assert.match(board, /candidate_cat == anchor_cat/);
   assert.match(board, /cand_core == anchor_core/);
   assert.match(board, /used_cats contains cat_key/);
+  assert.match(board, /anchor_season/);
   assert.doesNotMatch(pairs, /fw-27,new-arrivals,bestsellers,all/);
   assert.doesNotMatch(colBanner, /\{%-?\s*for\s+[^%]*\|/);
   assert.match(css, /grid-template-columns:\s*repeat\(12,\s*minmax\(0,\s*1fr\)\)/);

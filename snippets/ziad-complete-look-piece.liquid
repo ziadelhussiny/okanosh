@@ -19,10 +19,35 @@
   assign primary_image = piece.featured_image
   assign alternate_image = piece.images[1]
   assign piece_select_id = 'LookVariant-' | append: section_id | append: '-' | append: piece.id
+  capture smart_cat
+    render 'ziad-look-category', piece: piece
+  endcapture
+  assign smart_cat = smart_cat | strip
+  assign badge_label = piece.type
+  if badge_label == blank
+    case smart_cat
+      when 'bottoms'
+        assign badge_label = 'Bottoms'
+      when 'outerwear'
+        assign badge_label = 'Outerwear'
+      when 'cardigans'
+        assign badge_label = 'Cardigan'
+      when 'tops'
+        assign badge_label = 'Top'
+      when 'dresses'
+        assign badge_label = 'Dress'
+      when 'sets'
+        assign badge_label = 'Set'
+      when 'accessories'
+        assign badge_label = 'Accessory'
+      else
+        assign badge_label = 'Pairs with this'
+    endcase
+  endif
 -%}
 <article class="zt-outfit-piece" id="LookPiece-{{ section_id }}-{{ piece.id }}" data-look-piece="{{ piece.id }}">
   <a class="zt-outfit-piece__image" href="{{ piece.url }}" tabindex="-1" aria-hidden="true" data-look-image-link>
-    <span class="zt-outfit-piece__badge" data-look-badge>{{ piece.type | default: 'Pairing piece' | escape }}</span>
+    <span class="zt-outfit-piece__badge" data-look-badge>{{ badge_label | escape }}</span>
     {%- if primary_image != blank -%}
       {{ primary_image | image_url: width: 640 | image_tag: widths: '240, 360, 520, 640', sizes: '(min-width: 990px) 22vw, 72vw', loading: 'lazy', alt: '' }}
     {%- else -%}
