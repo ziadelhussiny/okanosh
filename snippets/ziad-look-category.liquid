@@ -1,0 +1,35 @@
+{%- liquid
+  assign handles = piece.collections | map: 'handle'
+  assign text_tokens = piece.type | append: ' ' | append: piece.title | handleize | split: '-'
+  assign cat = 'other'
+
+  if text_tokens contains 'set' or text_tokens contains 'sets' or text_tokens contains 'coord' or text_tokens contains 'pajama' or text_tokens contains 'loungewear'
+    assign cat = 'sets'
+  elsif text_tokens contains 'dress' or text_tokens contains 'dresses' or text_tokens contains 'gown' or text_tokens contains 'jumpsuit' or text_tokens contains 'romper'
+    assign cat = 'dresses'
+  elsif text_tokens contains 'pant' or text_tokens contains 'pants' or text_tokens contains 'trouser' or text_tokens contains 'trousers' or text_tokens contains 'jean' or text_tokens contains 'jeans' or text_tokens contains 'skirt' or text_tokens contains 'skirts' or text_tokens contains 'short' or text_tokens contains 'shorts' or text_tokens contains 'jogger' or text_tokens contains 'sweatpant' or text_tokens contains 'sweatpants' or text_tokens contains 'legging'
+    assign cat = 'bottoms'
+  elsif text_tokens contains 'cardigan' or text_tokens contains 'cardigans' or text_tokens contains 'kimono' or text_tokens contains 'shrug'
+    assign cat = 'cardigans'
+  elsif text_tokens contains 'jacket' or text_tokens contains 'jackets' or text_tokens contains 'coat' or text_tokens contains 'coats' or text_tokens contains 'blazer' or text_tokens contains 'blazers' or text_tokens contains 'trench' or text_tokens contains 'puffer' or text_tokens contains 'vest'
+    assign cat = 'outerwear'
+  elsif text_tokens contains 'hoodie' or text_tokens contains 'sweatshirt' or text_tokens contains 'shirt' or text_tokens contains 'shirts' or text_tokens contains 'blouse' or text_tokens contains 'blouses' or text_tokens contains 'pullover' or text_tokens contains 'sweater' or text_tokens contains 'knit' or text_tokens contains 'knitwear' or text_tokens contains 'top' or text_tokens contains 'tops' or text_tokens contains 'tee' or text_tokens contains 'polo' or text_tokens contains 'camisole' or text_tokens contains 'tank'
+    assign cat = 'tops'
+  elsif text_tokens contains 'bag' or text_tokens contains 'bags' or text_tokens contains 'scarf' or text_tokens contains 'belt' or text_tokens contains 'hat' or text_tokens contains 'shoe' or text_tokens contains 'shoes' or text_tokens contains 'boot' or text_tokens contains 'heel'
+    assign cat = 'accessories'
+  elsif handles contains 'sets' or handles contains 'loungewear'
+    assign cat = 'sets'
+  elsif handles contains 'dresses'
+    assign cat = 'dresses'
+  elsif handles contains 'pants' or handles contains 'bottoms' or handles contains 'jeans' or handles contains 'skirts'
+    assign cat = 'bottoms'
+  elsif handles contains 'cardigans'
+    assign cat = 'cardigans'
+  elsif handles contains 'jackets' or handles contains 'outerwear' or handles contains 'coats'
+    assign cat = 'outerwear'
+  elsif handles contains 'knitwear' or handles contains 'shirts' or handles contains 'blouses' or handles contains 'tops' or handles contains 'hoodies'
+    assign cat = 'tops'
+  endif
+
+  echo cat
+-%}

@@ -22,8 +22,26 @@
   endif
   assign shown = 0
   assign seen_ids = product.id | prepend: ',' | append: ','
+  assign used_cats = ','
   assign limit = section.settings.product_limit | default: 3 | plus: 0
   assign look_choices = ''
+  capture anchor_cat
+    render 'ziad-look-category', piece: product
+  endcapture
+  assign anchor_cat = anchor_cat | strip
+  assign colour_noise = 'black,white,red,blue,green,olive,beige,brown,grey,gray,cream,ivory,navy,pink,coral,yellow,burgundy,maroon,tan,camel,charcoal,off,light,dark,lilac,purple,orange,sage,khaki,sand,taupe,mocha,espresso,stone,ecru,terracotta' | split: ','
+  assign anchor_words = product.title | handleize | split: '-'
+  assign anchor_core = ''
+  for w in anchor_words
+    unless colour_noise contains w or w == ''
+      assign anchor_core = anchor_core | append: w | append: '-'
+    endunless
+  endfor
+  assign anchor_shade = ''
+  if match_by_color
+    assign anchor_shade = anchor_colour | strip | downcase | replace: 'gray', 'grey'
+  endif
+
   if pair_handles != blank
     assign ordered_pairs = pair_handles | strip | split: ','
     assign best_pieces = '' | split: ','
@@ -32,13 +50,11 @@
     for existing in look_products
       assign preferred_ids = preferred_ids | append: existing.id | append: ','
     endfor
-    assign anchor_shade = ''
-    assign anchor_type = product.type | strip | downcase
-    if match_by_color
-      assign anchor_shade = anchor_colour | strip | downcase | replace: 'gray', 'grey'
-    endif
     for pair_handle in ordered_pairs
       assign pool = catalog[pair_handle].products
+      if pool == blank
+        continue
+      endif
       assign best_score = -1
       assign best_index = -1
       for candidate in pool limit: 24
@@ -46,19 +62,32 @@
         if preferred_ids contains candidate_key or candidate.available == false
           continue
         endif
+        capture candidate_cat
+          render 'ziad-look-category', piece: candidate
+        endcapture
+        assign candidate_cat = candidate_cat | strip
+        if anchor_cat != 'other' and candidate_cat == anchor_cat
+          continue
+        endif
+        assign cand_words = candidate.title | handleize | split: '-'
+        assign cand_core = ''
+        for w in cand_words
+          unless colour_noise contains w or w == ''
+            assign cand_core = cand_core | append: w | append: '-'
+          endunless
+        endfor
+        if anchor_core != '' and cand_core == anchor_core
+          continue
+        endif
         capture score
           render 'ziad-look-colour-score', piece: candidate, anchor_shade: anchor_shade
         endcapture
         assign score = score | plus: 0
-        assign candidate_type = candidate.type | strip | downcase
-        if anchor_type != blank and candidate_type != blank and candidate_type != anchor_type
-          assign score = score | plus: 3
-        endif
         if score > best_score
           assign best_score = score
           assign best_index = forloop.index0
         endif
-        if best_score >= 5
+        if best_score >= 2 or anchor_shade == blank
           break
         endif
       endfor
@@ -78,24 +107,40 @@
 -%}
 
 {%- capture cards -%}
-  {%- for piece in look_products -%}
-    {%- if shown >= limit -%}{% break %}{%- endif -%}
-    {%- assign piece_key = piece.id | prepend: ',' | append: ',' -%}
-    {%- if seen_ids contains piece_key or piece.available == false -%}{% continue -%}
-    {%- endif -%}
-    {%- assign seen_ids = seen_ids | append: piece.id | append: ',' -%}
-    {%- assign shown = shown | plus: 1 -%}
-    {%- capture choice -%}
-      <button type="button" class="zt-outfit__choice" data-look-choice="{{ piece.id }}"
-        aria-pressed="false" aria-controls="LookPiece-{{ section.id }}-{{ piece.id }}">
-        {%- if piece.featured_image != blank -%}
-          {{ piece.featured_image | image_url: width: 144 | image_tag: widths: '72, 108, 144', sizes: '60px', loading: 'lazy', alt: '' }}
-        {%- endif -%}
-        <span>{{ piece.title | escape }}</span>
-      </button>
-    {%- endcapture -%}
-    {%- assign look_choices = look_choices | append: choice -%}
-    {% render 'ziad-complete-look-piece', piece: piece, section_id: section.id, show_stock: show_stock %}
+  {%- for pass in (1..2) -%}
+    {%- for piece in look_products -%}
+      {%- if shown >= limit -%}{% break %}{%- endif -%}
+      {%- assign piece_key = piece.id | prepend: ',' | append: ',' -%}
+      {%- if seen_ids contains piece_key or piece.available == false -%}{% continue -%}
+      {%- endif -%}
+      {%- capture piece_cat -%}{%- render 'ziad-look-category', piece: piece -%}{%- endcapture -%}
+      {%- assign piece_cat = piece_cat | strip -%}
+      {%- if anchor_cat != 'other' and piece_cat == anchor_cat -%}{% continue -%}{%- endif -%}
+      {%- assign piece_words = piece.title | handleize | split: '-' -%}
+      {%- assign piece_core = '' -%}
+      {%- for w in piece_words -%}
+        {%- unless colour_noise contains w or w == '' -%}
+          {%- assign piece_core = piece_core | append: w | append: '-' -%}
+        {%- endunless -%}
+      {%- endfor -%}
+      {%- if anchor_core != '' and piece_core == anchor_core -%}{% continue -%}{%- endif -%}
+      {%- assign cat_key = piece_cat | prepend: ',' | append: ',' -%}
+      {%- if pass == 1 and piece_cat != 'other' and used_cats contains cat_key -%}{% continue -%}{%- endif -%}
+      {%- assign seen_ids = seen_ids | append: piece.id | append: ',' -%}
+      {%- assign used_cats = used_cats | append: piece_cat | append: ',' -%}
+      {%- assign shown = shown | plus: 1 -%}
+      {%- capture choice -%}
+        <button type="button" class="zt-outfit__choice" data-look-choice="{{ piece.id }}"
+          aria-pressed="false" aria-controls="LookPiece-{{ section.id }}-{{ piece.id }}">
+          {%- if piece.featured_image != blank -%}
+            {{ piece.featured_image | image_url: width: 144 | image_tag: widths: '72, 108, 144', sizes: '60px', loading: 'lazy', alt: '' }}
+          {%- endif -%}
+          <span>{{ piece.title | escape }}</span>
+        </button>
+      {%- endcapture -%}
+      {%- assign look_choices = look_choices | append: choice -%}
+      {% render 'ziad-complete-look-piece', piece: piece, section_id: section.id, show_stock: show_stock %}
+    {%- endfor -%}
   {%- endfor -%}
 {%- endcapture -%}
 {%- if shown > 0 -%}

@@ -99,15 +99,14 @@
         }
       },
       "block_order": [
-        "vendor",
         "title",
         "price",
-        "wishlist",
         "variant_picker",
         "size_chart",
-        "assurance",
         "quantity_selector",
         "buy_buttons",
+        "wishlist",
+        "assurance",
         "description",
         "returns",
         "care",
@@ -160,9 +159,9 @@
       "type": "ziad-complete-look",
       "name": "Complete the look",
       "settings": {
-        "heading": "Complete the look",
+        "heading": "Complete the look.",
         "fallback_collection": "",
-        "product_limit": 5,
+        "product_limit": 3,
         "match_by_color": true,
         "size_sync": true,
         "show_stock": true,
@@ -181,9 +180,9 @@
   },
   "order": [
     "main",
+    "ziad_complete_look_NadXki",
     "ziad_product_details_hVh3g6",
     "related-products",
-    "ziad_complete_look_NadXki",
     "recently-viewed"
   ]
 }

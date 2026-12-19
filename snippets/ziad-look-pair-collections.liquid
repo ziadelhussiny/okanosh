@@ -13,14 +13,8 @@
     assign pairings = 'knitwear,shirts,jackets,blouses,cardigans'
   elsif handles contains 'cardigans' or words contains 'cardigan'
     assign pairings = 'pants,shirts,blouses'
-  elsif handles contains 'knitwear' or handles contains 'shirts' or handles contains 'blouses' or words contains 'pullover' or words contains 'shirt' or words contains 'blouse' or words contains 'top'
+  elsif handles contains 'knitwear' or handles contains 'shirts' or handles contains 'blouses' or words contains 'pullover' or words contains 'shirt' or words contains 'blouse' or words contains 'top' or words contains 'hoodie' or words contains 'sweatshirt' or words contains 'sweater'
     assign pairings = 'pants,jackets,cardigans'
-  endif
-
-  if pairings != blank
-    assign pairings = pairings | append: ',bottoms,trousers,skirts,outerwear,fw-27,new-arrivals,bestsellers,all'
-  else
-    assign pairings = 'fw-27,new-arrivals,bestsellers,all'
   endif
 
   echo pairings

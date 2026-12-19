@@ -384,3 +384,24 @@ test('home includes interactive runway lookbook and manifesto, and collection gr
   assert.match(colGrid, /zt-collection-viewbar/);
   assert.match(css, /\.zt-collection--garment/);
 });
+
+test('smart complete the look excludes same-category items and sibling colourways', async () => {
+  const [category, board, pairs, colBanner, css] = await Promise.all([
+    read('snippets/ziad-look-category.liquid'),
+    read('snippets/ziad-complete-look.liquid'),
+    read('snippets/ziad-look-pair-collections.liquid'),
+    read('sections/main-collection-banner.liquid'),
+    read('assets/ziad-theme.css'),
+  ]);
+
+  assert.match(category, /cat = 'bottoms'/);
+  assert.match(category, /cat = 'tops'/);
+  assert.match(category, /cat = 'outerwear'/);
+  assert.match(board, /ziad-look-category/);
+  assert.match(board, /candidate_cat == anchor_cat/);
+  assert.match(board, /cand_core == anchor_core/);
+  assert.match(board, /used_cats contains cat_key/);
+  assert.doesNotMatch(pairs, /fw-27,new-arrivals,bestsellers,all/);
+  assert.doesNotMatch(colBanner, /\{%-?\s*for\s+[^%]*\|/);
+  assert.match(css, /grid-template-columns:\s*repeat\(12,\s*minmax\(0,\s*1fr\)\)/);
+});
