@@ -213,7 +213,10 @@ class ZiadStickyPurchase extends HTMLElement {
     this.purchaseButton = this.querySelector('.zt-sticky-purchase__button');
     this.purchaseButton?.addEventListener('click', () => this.submitMainForm());
 
+    this.mainButtonVisible = true;
+    this.footerVisible = false;
     this.observeMainButton();
+    this.observeFooter();
 
     if (typeof subscribe === 'function' && typeof PUB_SUB_EVENTS !== 'undefined') {
       this.variantUnsubscriber = subscribe(PUB_SUB_EVENTS.variantChange, (event) => {
@@ -227,6 +230,7 @@ class ZiadStickyPurchase extends HTMLElement {
   disconnectedCallback() {
     this.variantUnsubscriber?.();
     this.visibilityObserver?.disconnect();
+    this.footerObserver?.disconnect();
   }
 
   get mainButton() {
@@ -239,15 +243,32 @@ class ZiadStickyPurchase extends HTMLElement {
     button.click();
   }
 
+  syncVisibility() {
+    this.hidden = this.mainButtonVisible || this.footerVisible;
+  }
+
   observeMainButton() {
     this.visibilityObserver?.disconnect();
     const button = this.mainButton;
     if (!button || !('IntersectionObserver' in window)) return;
 
     this.visibilityObserver = new IntersectionObserver(([entry]) => {
-      this.hidden = entry.isIntersecting;
+      this.mainButtonVisible = entry.isIntersecting || entry.boundingClientRect.top > 0;
+      this.syncVisibility();
     }, { threshold: 0.15 });
     this.visibilityObserver.observe(button);
+  }
+
+  observeFooter() {
+    this.footerObserver?.disconnect();
+    const footer = document.querySelector('.shopify-section-group-footer-group, footer');
+    if (!footer || !('IntersectionObserver' in window)) return;
+
+    this.footerObserver = new IntersectionObserver(([entry]) => {
+      this.footerVisible = entry.isIntersecting;
+      this.syncVisibility();
+    }, { threshold: 0.02 });
+    this.footerObserver.observe(footer);
   }
 
   updateVariant(variant, html) {
@@ -533,3 +554,57 @@ document.addEventListener('click', (event) => {
     if (!inside) event.target.close();
   }
 });
+
+(() => {
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+  const targets = document.querySelectorAll(
+    '.zt-hero__content > *, .zt-collection-card, .zt-product-edit__item, .zt-review, .zt-piece-details__copy > *, .zt-outfit-piece, .collection-hero__text-wrapper > *, .zt-about__pillar, .product-grid .grid__item'
+  );
+  if (!targets.length) return;
+
+  targets.forEach((el, index) => {
+    el.classList.add('zt-reveal');
+    el.style.setProperty('--zt-stagger', `${Math.min((index % 6) * 55, 330)}ms`);
+    if (reduced) el.classList.add('is-revealed');
+  });
+
+  if (reduced || !('IntersectionObserver' in window)) {
+    targets.forEach((el) => el.classList.add('is-revealed'));
+    return;
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('is-revealed');
+      observer.unobserve(entry.target);
+    }
+  }, { threshold: 0.06, rootMargin: '0px 0px -24px 0px' });
+
+  targets.forEach((el) => observer.observe(el));
+
+  // Safety fallback so no element can remain hidden if observer misses
+  window.setTimeout(() => {
+    targets.forEach((el) => el.classList.add('is-revealed'));
+  }, 1200);
+
+  if (!reduced && !document.querySelector('.zt-scroll-progress')) {
+    const bar = document.createElement('div');
+    bar.className = 'zt-scroll-progress';
+    bar.setAttribute('aria-hidden', 'true');
+    document.body.append(bar);
+    let ticking = false;
+    const updateScroll = () => {
+      ticking = false;
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const progress = Math.min(1, Math.max(0, window.scrollY / max));
+      bar.style.setProperty('--zt-scroll', progress.toFixed(4));
+    };
+    window.addEventListener('scroll', () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(updateScroll);
+    }, { passive: true });
+    updateScroll();
+  }
+})();

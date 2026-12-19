@@ -24,12 +24,16 @@
   assign seen_ids = product.id | prepend: ',' | append: ','
   assign limit = section.settings.product_limit | default: 3 | plus: 0
   assign look_choices = ''
-  if look_products == blank and pair_handles != blank
+  if pair_handles != blank
     assign ordered_pairs = pair_handles | strip | split: ','
     assign best_pieces = '' | split: ','
     assign other_pieces = '' | split: ','
     assign preferred_ids = seen_ids
+    for existing in look_products
+      assign preferred_ids = preferred_ids | append: existing.id | append: ','
+    endfor
     assign anchor_shade = ''
+    assign anchor_type = product.type | strip | downcase
     if match_by_color
       assign anchor_shade = anchor_colour | strip | downcase | replace: 'gray', 'grey'
     endif
@@ -46,11 +50,15 @@
           render 'ziad-look-colour-score', piece: candidate, anchor_shade: anchor_shade
         endcapture
         assign score = score | plus: 0
+        assign candidate_type = candidate.type | strip | downcase
+        if anchor_type != blank and candidate_type != blank and candidate_type != anchor_type
+          assign score = score | plus: 3
+        endif
         if score > best_score
           assign best_score = score
           assign best_index = forloop.index0
         endif
-        if best_score == 2 or anchor_shade == blank
+        if best_score >= 5
           break
         endif
       endfor
@@ -61,7 +69,11 @@
         assign other_pieces = other_pieces | concat: pool
       endif
     endfor
-    assign look_products = best_pieces | concat: other_pieces
+    if look_products != blank
+      assign look_products = look_products | concat: best_pieces | concat: other_pieces
+    else
+      assign look_products = best_pieces | concat: other_pieces
+    endif
   endif
 -%}
 

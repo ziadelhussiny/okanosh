@@ -1,34 +1,41 @@
 {
   "sections": {
     "story": {
-      "type": "image-with-text",
+      "type": "ziad-about-editorial",
       "blocks": {
-        "heading": {
-          "type": "heading",
+        "pillar_1": {
+          "type": "pillar",
           "settings": {
-            "heading": "About Okanosh",
-            "heading_size": "h1"
+            "title": "Silhouette & Ease",
+            "text": "Modern, versatile essentials cut with relaxed proportions that move effortlessly through your day."
           }
         },
-        "text": {
-          "type": "text",
+        "pillar_2": {
+          "type": "pillar",
           "settings": {
-            "text": "<p>At Okanosh, we wanted to create clothing that blends everyday comfort with refined, effortless style. Each piece is designed to elevate your wardrobe while helping you feel confident and at ease in your daily life. Our collection features modern, versatile essentials and timeless designs that look beautiful and feel even better. Every item is carefully chosen to bring simplicity, comfort, and elegance to your day.</p>",
-            "text_style": "body"
+            "title": "Tactile Fabrics",
+            "text": "Breathable linens, ribbed knits, and soft weaves selected for comfort in Cairo's climate."
+          }
+        },
+        "pillar_3": {
+          "type": "pillar",
+          "settings": {
+            "title": "Built to Layer",
+            "text": "Cohesive colour palettes and timeless forms designed to pair across every season."
           }
         }
       },
-      "block_order": [
-        "heading",
-        "text"
-      ],
+      "block_order": ["pillar_1", "pillar_2", "pillar_3"],
       "settings": {
+        "eyebrow": "The House · Cairo, Egypt",
+        "heading": "Clothes define. Clothes talk.",
+        "lede": "Contemporary Egyptian womenswear for the young, confident, and expressive woman.",
         "image": "shopify://shop_images/DSC_6513.jpg",
-        "height": "medium",
-        "layout": "image_first",
-        "color_scheme": "scheme-1",
-        "padding_top": 36,
-        "padding_bottom": 36
+        "story_heading": "About Okanosh",
+        "text": "<p>At Okanosh, we wanted to create clothing that blends everyday comfort with refined, effortless style. Each piece is designed to elevate your wardrobe while helping you feel confident and at ease in your daily life. Our collection features modern, versatile essentials and timeless designs that look beautiful and feel even better. Every item is carefully chosen to bring simplicity, comfort, and elegance to your day.</p>",
+        "button_label": "Explore the collection",
+        "button_link": "shopify://collections/all",
+        "color_scheme": "scheme-1"
       }
     }
   },

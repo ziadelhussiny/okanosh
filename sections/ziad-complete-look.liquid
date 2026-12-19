@@ -17,7 +17,7 @@
       if look_products.size == 1 and look_products.first.id == product.id
         assign look_products = nil
       endif
-      if look_products == blank
+      if look_products.size < section.settings.product_limit
         if section.settings.fallback_collection != blank
           assign pair_handles = section.settings.fallback_collection.handle
         else

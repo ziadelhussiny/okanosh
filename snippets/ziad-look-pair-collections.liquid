@@ -17,5 +17,11 @@
     assign pairings = 'pants,jackets,cardigans'
   endif
 
+  if pairings != blank
+    assign pairings = pairings | append: ',bottoms,trousers,skirts,outerwear,fw-27,new-arrivals,bestsellers,all'
+  else
+    assign pairings = 'fw-27,new-arrivals,bestsellers,all'
+  endif
+
   echo pairings
 -%}

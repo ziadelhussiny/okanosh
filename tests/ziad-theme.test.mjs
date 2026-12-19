@@ -337,3 +337,32 @@ test('build the look displays all pairing cards in a grid with segmented model/g
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.match(js, /card\.hidden\s*=\s*false/);
 });
+
+test('sticky purchase bar hides when footer enters viewport and editorial motion respects reduced motion', async () => {
+  const [js, css] = await Promise.all([
+    read('assets/ziad-theme.js'),
+    read('assets/ziad-theme.css'),
+  ]);
+
+  assert.match(js, /observeFooter/);
+  assert.match(js, /syncVisibility/);
+  assert.match(js, /zt-reveal/);
+  assert.match(css, /\.zt-reveal\.is-revealed/);
+});
+
+test('collection and about pages use editorial layout and navigation', async () => {
+  const [collectionBanner, collectionTemplate, aboutSection, aboutTemplate] = await Promise.all([
+    read('sections/main-collection-banner.liquid'),
+    read('templates/collection.json'),
+    read('sections/ziad-about-editorial.liquid'),
+    read('templates/page.aboutus.json'),
+  ]);
+
+  const parsedCollection = parseJsonc(collectionTemplate);
+  const parsedAbout = parseJsonc(aboutTemplate);
+  assert.match(collectionBanner, /zt-collection-eyebrow/);
+  assert.match(collectionBanner, /zt-collection-nav/);
+  assert.equal(parsedCollection.sections['product-grid'].settings.quick_add, 'standard');
+  assert.equal(parsedAbout.sections.story.type, 'ziad-about-editorial');
+  assert.match(aboutSection, /zt-about__pillars/);
+});
