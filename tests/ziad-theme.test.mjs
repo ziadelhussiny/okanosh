@@ -240,12 +240,11 @@ test('mobile hero media has a bounded viewport-aware height', async () => {
   assert.match(css, /\.zt-hero__mobile-media\s*\{[^}]*min-height:\s*0/s);
 });
 
-test('product template loads outfit shopping before generic recommendations', async () => {
+test('editorial product page shows the outfit and product details before related pieces', async () => {
   const template = parseJsonc(await read('templates/product.json'));
-  const outfit = template.order.findIndex((id) => template.sections[id].type === 'ziad-complete-look');
-  assert.ok(outfit > 0);
-  assert.equal(template.sections[template.order[outfit - 1]].type, 'main-product');
-  assert.equal(template.sections[template.order[outfit + 1]].type, 'related-products');
+  const sectionTypes = template.order.map((id) => template.sections[id].type);
+  assert.equal(template.sections.main.settings.editorial_layout, true);
+  assert.deepEqual(sectionTypes.slice(0, 4), ['main-product', 'ziad-complete-look', 'ziad-product-details', 'related-products']);
 });
 
 test('complete look section has smart matching settings', async () => {
@@ -263,20 +262,78 @@ test('complete look section has smart matching settings', async () => {
   assert.equal(sizeSync.default, true, 'size_sync should default to true');
 });
 
-test('complete look piece renders color swatches and size chips', async () => {
+test('complete look puts variant data inside its selector and provides an enhancement mount', async () => {
   const source = await read('snippets/ziad-complete-look-piece.liquid');
-  assert.match(source, /data-look-swatches/, 'Missing color swatches container');
-  assert.match(source, /data-look-size/, 'Missing size chips');
-  assert.match(source, /data-look-stock/, 'Missing stock badge');
-  assert.match(source, /data-swatch=/, 'Missing swatch data attribute');
+  assert.match(source, /capture available_variants[\s\S]*?<option[\s\S]*?data-colour=[\s\S]*?data-size=[\s\S]*?endcapture/);
+  assert.match(source, /<select[^>]*data-look-select[^>]*>[\s\S]*?\{\{ available_variants \}\}[\s\S]*?<\/select>/);
+  assert.match(source, /data-look-controls/);
+  assert.match(source, /data-stock=/);
+  assert.match(source, /data-swatch=/);
 });
 
 test('complete look CSS has responsive breakpoints', async () => {
-  const source = await read('sections/ziad-complete-look.liquid');
-  const [css] = source.match(/{% stylesheet %}([\s\S]*?){% endstylesheet %}/);
+  const css = await read('assets/ziad-complete-look.css');
   assert.match(css, /@media \(max-width: 989px\)/, 'Missing tablet breakpoint');
   assert.match(css, /@media \(max-width: 549px\)/, 'Missing mobile breakpoint');
-  assert.match(css, /\.zt-swatch/, 'Missing swatch styles');
-  assert.match(css, /\.zt-size/, 'Missing size chip styles');
-  assert.match(css, /\.zt-bundle/, 'Missing bundle styles');
+  assert.match(css, /\.zt-outfit-piece__swatch/, 'Missing swatch styles');
+  assert.match(css, /\.zt-outfit-piece__controls button/, 'Missing choice button styles');
+  assert.match(css, /\.zt-outfit__offer/, 'Missing offer styles');
+});
+
+test('outfit chooser buttons identify their garment panels and the selection board has its own region', async () => {
+  const [board, piece] = await Promise.all([
+    read('snippets/ziad-complete-look.liquid'),
+    read('snippets/ziad-complete-look-piece.liquid'),
+  ]);
+  assert.match(board, /aria-controls="LookPiece-\{\{ section.id \}\}-\{\{ piece.id \}\}"/);
+  assert.match(piece, /id="LookPiece-\{\{ section_id \}\}-\{\{ piece.id \}\}"/);
+  assert.match(board, /<aside[^>]*aria-labelledby="OutfitBoardTitle-/);
+  assert.match(board, /data-look-board-items/);
+});
+
+test('automatic outfit suggestions use garment pairings after per-product recommendations', async () => {
+  const [section, board, pairings] = await Promise.all([
+    read('sections/ziad-complete-look.liquid'),
+    read('snippets/ziad-complete-look.liquid'),
+    read('snippets/ziad-look-pair-collections.liquid'),
+  ]);
+  assert.match(section, /product\.metafields\.custom\.complete_the_look\.value[\s\S]*?if recommendations\.performed[\s\S]*?recommendations\.products[\s\S]*?render 'ziad-look-pair-collections'/);
+  assert.match(pairings, /handles contains 'dresses'[\s\S]*?assign pairings = 'cardigans,jackets'/);
+  assert.match(pairings, /handles contains 'pants'[\s\S]*?assign pairings = 'knitwear,shirts,jackets,blouses,cardigans'/);
+  assert.match(board, /render 'ziad-look-colour-score'/);
+});
+
+test('editorial product page includes eyebrow, spec strip, gallery mode bar, and numbered jump index', async () => {
+  const [mainProduct, gallery, mediaJs, details] = await Promise.all([
+    read('sections/main-product.liquid'),
+    read('snippets/product-media-gallery.liquid'),
+    read('assets/media-gallery.js'),
+    read('sections/ziad-product-details.liquid'),
+  ]);
+
+  assert.match(mainProduct, /class="zt-pdp-eyebrow/);
+  assert.match(mainProduct, /class="zt-pdp-specs/);
+  assert.match(mainProduct, /class="zt-pdp-index__num"/);
+  assert.match(gallery, /data-editorial-gallery-bar/);
+  assert.match(gallery, /data-gallery-mode="model"/);
+  assert.match(gallery, /data-gallery-mode="detail"/);
+  assert.match(mediaJs, /initEditorialBar/);
+  assert.match(details, /zt-piece-details__highlights/);
+});
+
+test('build the look displays all pairing cards in a grid with segmented model/garment toggle', async () => {
+  const [board, piece, css, js] = await Promise.all([
+    read('snippets/ziad-complete-look.liquid'),
+    read('snippets/ziad-complete-look-piece.liquid'),
+    read('assets/ziad-complete-look.css'),
+    read('assets/ziad-complete-look.js'),
+  ]);
+
+  assert.match(board, /zt-outfit__eyebrow/);
+  assert.match(board, /zt-outfit__view-opt--primary/);
+  assert.match(board, /zt-outfit__view-opt--alt/);
+  assert.match(piece, /zt-outfit-piece__badge/);
+  assert.match(css, /\.zt-outfit__cards\s*\{[^}]*grid-template-columns:/s);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  assert.match(js, /card\.hidden\s*=\s*false/);
 });

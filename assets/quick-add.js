@@ -51,6 +51,11 @@ if (!customElements.get('quick-add-modal')) {
       }
 
       preprocessHTML(productElement) {
+        if (productElement.classList.contains('zt-pdp-editorial')) {
+          productElement.classList.remove('zt-pdp-editorial');
+          productElement.querySelector('.product--right')?.classList.replace('product--right', 'product--left');
+          productElement.querySelector('[data-editorial-filmstrip]')?.removeAttribute('data-editorial-filmstrip');
+        }
         productElement.classList.forEach((classApplied) => {
           if (classApplied.startsWith('color-') || classApplied === 'gradient')
             this.modalContent.classList.add(classApplied);

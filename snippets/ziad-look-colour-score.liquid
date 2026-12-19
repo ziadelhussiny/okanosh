@@ -1,0 +1,41 @@
+{%- liquid
+  assign score = 0
+  if anchor_shade != blank
+    capture named_shade
+      render 'ziad-look-colour', piece: piece
+    endcapture
+    assign named_shade = named_shade | strip | downcase | replace: 'gray', 'grey'
+    assign neutrals = 'black,white,ivory,cream,beige,grey,charcoal,navy,brown' | split: ','
+    if named_shade == anchor_shade
+      assign score = 2
+    elsif neutrals contains named_shade
+      assign score = 1
+    endif
+
+    assign shade_index = -1
+    for option in piece.options_with_values
+      assign name = option.name | downcase
+      if name == 'color' or name == 'colour'
+        assign shade_index = forloop.index0
+        break
+      endif
+    endfor
+
+    if shade_index >= 0
+      assign score = 0
+      for variant in piece.variants limit: 50
+        unless variant.available
+          continue
+        endunless
+        assign variant_shade = variant.options[shade_index] | strip | downcase | replace: 'gray', 'grey'
+        if variant_shade == anchor_shade
+          assign score = 2
+          break
+        elsif neutrals contains variant_shade
+          assign score = 1
+        endif
+      endfor
+    endif
+  endif
+  echo score
+-%}

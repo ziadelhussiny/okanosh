@@ -1,0 +1,21 @@
+{%- liquid
+  assign handles = piece.collections | map: 'handle'
+  assign words = piece.type | append: ' ' | append: piece.title | handleize | split: '-'
+  assign pairings = ''
+
+  if handles contains 'sets' or handles contains 'loungewear' or words contains 'set'
+    assign pairings = 'jackets,cardigans'
+  elsif handles contains 'dresses' or words contains 'dress' or words contains 'dresses'
+    assign pairings = 'cardigans,jackets'
+  elsif handles contains 'jackets' or words contains 'jacket' or words contains 'coat' or words contains 'blazer'
+    assign pairings = 'pants,knitwear,shirts,blouses'
+  elsif handles contains 'pants' or words contains 'jeans' or words contains 'pants' or words contains 'trousers' or words contains 'skirt'
+    assign pairings = 'knitwear,shirts,jackets,blouses,cardigans'
+  elsif handles contains 'cardigans' or words contains 'cardigan'
+    assign pairings = 'pants,shirts,blouses'
+  elsif handles contains 'knitwear' or handles contains 'shirts' or handles contains 'blouses' or words contains 'pullover' or words contains 'shirt' or words contains 'blouse' or words contains 'top'
+    assign pairings = 'pants,jackets,cardigans'
+  endif
+
+  echo pairings
+-%}

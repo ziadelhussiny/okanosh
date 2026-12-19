@@ -19,6 +19,22 @@ if (!customElements.get('media-gallery')) {
             .addEventListener('click', this.setActiveMedia.bind(this, mediaToSwitch.dataset.target, false));
         });
         if (this.dataset.desktopLayout.includes('thumbnail') && this.mql.matches) this.removeListSemantic();
+        this.initEditorialBar();
+      }
+
+      initEditorialBar() {
+        this.galleryBar = this.querySelector('[data-editorial-gallery-bar]');
+        if (!this.galleryBar) return;
+        this.counterEl = this.galleryBar.querySelector('[data-gallery-counter]');
+        this.modeButtons = [...this.galleryBar.querySelectorAll('[data-gallery-mode]')];
+        this.thumbItems = [...this.elements.thumbnails.querySelectorAll('[data-target]')];
+        this.modeButtons.forEach((button) => {
+          button.addEventListener('click', () => {
+            const index = button.dataset.galleryMode === 'detail' ? 1 : 0;
+            const target = this.thumbItems[index] || this.thumbItems[0];
+            if (target) this.setActiveMedia(target.dataset.target, false);
+          });
+        });
       }
 
       onSlideChanged(event) {
@@ -35,6 +51,7 @@ if (!customElements.get('media-gallery')) {
         if (!activeMedia) {
           return;
         }
+        const activeThumbnail = this.elements.thumbnails?.querySelector(`[data-target="${activeMedia.dataset.mediaId}"]`);
         this.elements.viewer.querySelectorAll('[data-media-id]').forEach((element) => {
           element.classList.remove('is-active');
         });
@@ -43,9 +60,8 @@ if (!customElements.get('media-gallery')) {
         if (prepend) {
           activeMedia.parentElement.firstChild !== activeMedia && activeMedia.parentElement.prepend(activeMedia);
 
-          if (this.elements.thumbnails) {
-            const activeThumbnail = this.elements.thumbnails.querySelector(`[data-target="${mediaId}"]`);
-            activeThumbnail.parentElement.firstChild !== activeThumbnail && activeThumbnail.parentElement.prepend(activeThumbnail);
+          if (activeThumbnail && activeThumbnail.parentElement.firstChild !== activeThumbnail) {
+            activeThumbnail.parentElement.prepend(activeThumbnail);
           }
 
           if (this.elements.viewer.slider) this.elements.viewer.resetPages();
@@ -64,8 +80,7 @@ if (!customElements.get('media-gallery')) {
         });
         this.playActiveMedia(activeMedia);
 
-        if (!this.elements.thumbnails) return;
-        const activeThumbnail = this.elements.thumbnails.querySelector(`[data-target="${mediaId}"]`);
+        if (!activeThumbnail) return;
         this.setActiveThumbnail(activeThumbnail);
         this.announceLiveRegion(activeMedia, activeThumbnail.dataset.mediaPosition);
       }
@@ -77,6 +92,26 @@ if (!customElements.get('media-gallery')) {
           .querySelectorAll('button')
           .forEach((element) => element.removeAttribute('aria-current'));
         thumbnail.querySelector('button').setAttribute('aria-current', true);
+        if (this.galleryBar && this.thumbItems?.length) {
+          const idx = Math.max(0, this.thumbItems.indexOf(thumbnail));
+          if (this.counterEl) this.counterEl.textContent = `${idx + 1} / ${this.thumbItems.length}`;
+          if (this.modeButtons?.length) {
+            this.modeButtons.forEach((btn) => {
+              const isDetail = btn.dataset.galleryMode === 'detail';
+              btn.setAttribute('aria-pressed', String(isDetail ? idx > 0 : idx === 0));
+            });
+          }
+        }
+        if (this.hasAttribute('data-editorial-filmstrip') && window.matchMedia('(min-width: 990px)').matches) {
+          const strip = this.elements.thumbnails.slider;
+          if (strip) {
+            const item = thumbnail.getBoundingClientRect();
+            const viewport = strip.getBoundingClientRect();
+            if (item.top < viewport.top) strip.scrollTop += item.top - viewport.top;
+            else if (item.bottom > viewport.bottom) strip.scrollTop += item.bottom - viewport.bottom;
+          }
+          return;
+        }
         if (this.elements.thumbnails.isSlideVisible(thumbnail, 10)) return;
 
         this.elements.thumbnails.slider.scrollTo({ left: thumbnail.offsetLeft });

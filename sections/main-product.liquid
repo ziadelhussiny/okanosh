@@ -1,6 +1,6 @@
 <product-info
   id="MainProduct-{{ section.id }}"
-  class="okanosh-pdp section-{{ section.id }}-padding gradient color-{{ section.settings.color_scheme }}"
+  class="okanosh-pdp{% if section.settings.editorial_layout %} zt-pdp-editorial{% endif %} section-{{ section.id }}-padding gradient color-{{ section.settings.color_scheme }}"
   data-section="{{ section.id }}"
   data-product-id="{{ product.id }}"
   data-update-url="true"
@@ -73,8 +73,30 @@
   {%- endif -%}
 
   {% assign variant_images = product.images | where: 'attached_to_variant?', true | map: 'src' %}
+  {%- capture default_look_pairs -%}{% render 'ziad-look-pair-collections', piece: product %}{%- endcapture -%}
+  {%- assign curated_look = product.metafields.custom.complete_the_look.value | where: 'available', true -%}
   <product-component view-event-payload="{{ product | standard_event_data: 'view', context: 'page' | escape }}">
     <div class="page-width">
+      {%- if section.settings.editorial_layout -%}
+        {%- assign editorial_collection = collection -%}
+        {%- if editorial_collection == blank -%}
+          {%- for candidate in product.collections -%}
+            {%- unless candidate.handle == 'all' or candidate.handle == 'frontpage' or candidate.handle == 'best-seller' -%}
+              {%- assign editorial_collection = candidate -%}
+              {%- break -%}
+            {%- endunless -%}
+          {%- endfor -%}
+        {%- endif -%}
+        <nav class="zt-pdp-path quick-add-hidden" aria-label="Breadcrumb">
+          <a href="{{ routes.all_products_collection_url }}">Shop all</a>
+          {%- if editorial_collection != blank -%}
+            <span aria-hidden="true">/</span>
+            <a href="{{ editorial_collection.url }}">{{ editorial_collection.title | escape }}</a>
+          {%- endif -%}
+          <span aria-hidden="true">/</span>
+          <span class="zt-pdp-path__current" aria-current="page">{{ product.title | escape }}</span>
+        </nav>
+      {%- endif -%}
       <div class="product product--{{ section.settings.media_size }} product--{{ section.settings.media_position }} product--{{ section.settings.gallery_layout }} product--mobile-{{ section.settings.mobile_thumbnails }} grid grid--1-col {% if product.media.size > 0 %}grid--2-col-tablet{% else %}product--no-media{% endif %}">
         <div class="grid__item product__media-wrapper">
           {% render 'product-media-gallery', variant_images: variant_images %}
@@ -98,6 +120,16 @@
                     {{- block.settings.text -}}
                   </p>
                 {%- when 'title' -%}
+                  {%- if section.settings.editorial_layout -%}
+                    <p class="zt-pdp-eyebrow quick-add-hidden">
+                      Okanosh
+                      {%- if editorial_collection != blank -%}
+                        &middot; {{ editorial_collection.title | escape }}
+                      {%- elsif product.type != blank -%}
+                        &middot; {{ product.type | escape }}
+                      {%- endif -%}
+                    </p>
+                  {%- endif -%}
                   <div class="product__title" {{ block.shopify_attributes }}>
                     <h1>{{ product.title | escape }}</h1>
                     <a href="{{ product.url }}" class="product__title">
@@ -115,6 +147,22 @@
                       price_class: 'price--large'
                     -%}
                   </div>
+                  {%- if section.settings.editorial_layout -%}
+                    <dl class="zt-pdp-specs quick-add-hidden" aria-label="Piece highlights">
+                      <div>
+                        <dt>Edit</dt>
+                        <dd>{{ product.type | default: editorial_collection.title | default: 'Okanosh' | escape }}</dd>
+                      </div>
+                      <div>
+                        <dt>Availability</dt>
+                        <dd>{% if product.selected_or_first_available_variant.available %}In stock{% else %}Sold out{% endif %}</dd>
+                      </div>
+                      <div>
+                        <dt>Delivery</dt>
+                        <dd>2–5 business days</dd>
+                      </div>
+                    </dl>
+                  {%- endif -%}
                   {%- if product.quantity_price_breaks_configured? -%}
                     <div class="volume-pricing-note" id="Volume-Note-{{ section.id }}">
                       <span>{{ 'products.product.volume_pricing.note' | t }}</span>
@@ -196,7 +244,7 @@
                   </p>
                 {%- when 'description' -%}
                   {%- if product.description != blank -%}
-                    <div class="product__description rte quick-add-hidden" {{ block.shopify_attributes }}>
+                    <div class="product__description rte quick-add-hidden{% if section.settings.editorial_layout %} zt-pdp-description-fallback{% endif %}" {{ block.shopify_attributes }}>
                       {{ product.description }}
                     </div>
                   {%- endif -%}
@@ -509,8 +557,8 @@
                     show_pickup_availability: true
                   -%}
                   <a class="zt-pdp-look-link" href="#OkanoshCompleteLook" data-look-jump
-                    {% if product.metafields.custom.complete_the_look.value == blank and collections['pants'] == blank and collections['knitwear'] == blank %}hidden{% endif %}>
-                    Complete the look <span aria-hidden="true">↓</span>
+                    {% if curated_look == blank and default_look_pairs == blank %}hidden{% endif %}>
+                    Build the look <span aria-hidden="true">↓</span>
                   </a>
                 {%- when 'rating' -%}
                   {%- if product.metafields.reviews.rating.value != blank -%}
@@ -710,6 +758,19 @@
           </section>
         </div>
       </div>
+
+      {%- if section.settings.editorial_layout -%}
+        <nav class="zt-pdp-index quick-add-hidden" aria-label="Explore this product">
+          <a href="#ProductInfo-{{ section.id }}"><span class="zt-pdp-index__num">01</span><span>Shop this piece</span><span aria-hidden="true">↑</span></a>
+          <a href="#OkanoshCompleteLook" data-look-jump
+            {% if curated_look == blank and default_look_pairs == blank %}hidden{% endif %}>
+            <span class="zt-pdp-index__num">02</span><span>Build the look</span><span aria-hidden="true">↓</span>
+          </a>
+          {%- if product.description != blank -%}
+            <a href="#OkanoshProductDetails"><span class="zt-pdp-index__num">03</span><span>Product details</span><span aria-hidden="true">↓</span></a>
+          {%- endif -%}
+        </nav>
+      {%- endif -%}
 
       {% render 'product-media-modal', variant_images: variant_images %}
 
@@ -2212,6 +2273,12 @@
     }
   ],
   "settings": [
+    {
+      "type": "checkbox",
+      "id": "editorial_layout",
+      "default": false,
+      "label": "Okanosh editorial layout"
+    },
     {
       "type": "checkbox",
       "id": "enable_sticky_info",

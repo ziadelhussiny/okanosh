@@ -11,7 +11,9 @@
       assign main_size_index = forloop.index0
     endif
   endfor
-  assign anchor_colour = ''
+  capture anchor_colour
+    render 'ziad-look-colour', piece: product
+  endcapture
   if anchor_colour_index >= 0
     assign anchor_colour = anchor.options[anchor_colour_index]
   endif
@@ -21,6 +23,46 @@
   assign shown = 0
   assign seen_ids = product.id | prepend: ',' | append: ','
   assign limit = section.settings.product_limit | default: 3 | plus: 0
+  assign look_choices = ''
+  if look_products == blank and pair_handles != blank
+    assign ordered_pairs = pair_handles | strip | split: ','
+    assign best_pieces = '' | split: ','
+    assign other_pieces = '' | split: ','
+    assign preferred_ids = seen_ids
+    assign anchor_shade = ''
+    if match_by_color
+      assign anchor_shade = anchor_colour | strip | downcase | replace: 'gray', 'grey'
+    endif
+    for pair_handle in ordered_pairs
+      assign pool = catalog[pair_handle].products
+      assign best_score = -1
+      assign best_index = -1
+      for candidate in pool limit: 24
+        assign candidate_key = candidate.id | prepend: ',' | append: ','
+        if preferred_ids contains candidate_key or candidate.available == false
+          continue
+        endif
+        capture score
+          render 'ziad-look-colour-score', piece: candidate, anchor_shade: anchor_shade
+        endcapture
+        assign score = score | plus: 0
+        if score > best_score
+          assign best_score = score
+          assign best_index = forloop.index0
+        endif
+        if best_score == 2 or anchor_shade == blank
+          break
+        endif
+      endfor
+      if best_index >= 0
+        assign first_pick = pool | slice: best_index, 1
+        assign preferred_ids = preferred_ids | append: first_pick.first.id | append: ','
+        assign best_pieces = best_pieces | concat: first_pick
+        assign other_pieces = other_pieces | concat: pool
+      endif
+    endfor
+    assign look_products = best_pieces | concat: other_pieces
+  endif
 -%}
 
 {%- capture cards -%}
@@ -31,16 +73,17 @@
     {%- endif -%}
     {%- assign seen_ids = seen_ids | append: piece.id | append: ',' -%}
     {%- assign shown = shown | plus: 1 -%}
-    {% render 'ziad-complete-look-piece',
-      piece: piece,
-      section_id: section.id,
-      anchor_colour: anchor_colour,
-      main_size: main_size,
-      bundle_discount: bundle_discount,
-      size_sync: size_sync,
-      show_stock: show_stock,
-      currency: currency
-    %}
+    {%- capture choice -%}
+      <button type="button" class="zt-outfit__choice" data-look-choice="{{ piece.id }}"
+        aria-pressed="false" aria-controls="LookPiece-{{ section.id }}-{{ piece.id }}">
+        {%- if piece.featured_image != blank -%}
+          {{ piece.featured_image | image_url: width: 144 | image_tag: widths: '72, 108, 144', sizes: '60px', loading: 'lazy', alt: '' }}
+        {%- endif -%}
+        <span>{{ piece.title | escape }}</span>
+      </button>
+    {%- endcapture -%}
+    {%- assign look_choices = look_choices | append: choice -%}
+    {% render 'ziad-complete-look-piece', piece: piece, section_id: section.id, show_stock: show_stock %}
   {%- endfor -%}
 {%- endcapture -%}
 {%- if shown > 0 -%}
@@ -55,49 +98,58 @@
     data-currency="{{ currency }}"
     data-add-url="{{ cart_add_url }}"
     data-cart-url="{{ cart_url }}"
-    data-bundle-discount="{{ bundle_discount | escape }}"
+    data-match-by-color="{{ match_by_color }}"
     data-size-sync="{{ size_sync }}"
     role="region"
     aria-labelledby="OutfitTitle-{{ section.id }}"
   >
     <div class="zt-outfit__layout">
       <header class="zt-outfit__intro">
-        <h2 id="OutfitTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
-        <p>Pick the pieces and sizes you want to wear together.</p>
+        <div class="zt-outfit__intro-copy">
+          <p class="zt-outfit__eyebrow">Make it your own &middot; Curated pairing</p>
+          <h2 id="OutfitTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+          <p>Pieces matched to your active shade and size. Select any combination to add together.</p>
+        </div>
+        <button type="button" class="zt-outfit__view" data-look-view aria-pressed="false" hidden>
+          <span class="zt-outfit__view-opt zt-outfit__view-opt--primary">Styled on model</span>
+          <span class="zt-outfit__view-opt zt-outfit__view-opt--alt">Garment view</span>
+        </button>
+      </header>
+      <div class="zt-outfit__shop">
+        <div class="zt-outfit__choices" data-look-choices role="group" aria-label="Jump to a piece" hidden>{{ look_choices }}</div>
+        <div class="zt-outfit__cards">{{ cards }}</div>
+      </div>
+      <aside class="zt-outfit__board" aria-labelledby="OutfitBoardTitle-{{ section.id }}">
+        <h3 id="OutfitBoardTitle-{{ section.id }}">Your look</h3>
         <div class="zt-outfit__anchor">
           {%- assign anchor_image = anchor.featured_image | default: product.featured_image -%}
           {%- if anchor_image != blank -%}
             {{ anchor_image | image_url: width: 168 | image_tag: widths: '84, 168', sizes: '72px', loading: 'lazy', alt: '' }}
           {%- endif -%}
           <div>
-            <span class="zt-outfit__anchor-label">Styling with</span>
+            <span class="zt-outfit__anchor-label">Starting piece</span>
             <strong>{{ product.title | escape }}</strong>
             <span data-look-anchor-colour>{{ anchor_colour | escape }}</span>
           </div>
         </div>
-        <button type="button" class="zt-outfit__view" data-look-view aria-pressed="false" hidden>Alternate photos</button>
-      </header>
-      <div class="zt-outfit__shop">
-        <div class="zt-outfit__cards">{{ cards }}</div>
         <div class="zt-outfit__summary" data-look-summary hidden>
           {%- if bundle_discount != blank -%}
-            <div class="zt-bundle" data-look-bundle>
-              <svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M7 10.5V3.5M10.5 7H3.5"/></svg>
-              <span>{{ bundle_discount }}</span>
-            </div>
+            <p class="zt-outfit__offer" data-look-bundle hidden>{{ bundle_discount | escape }}</p>
           {%- endif -%}
           <div role="status" class="zt-outfit__total" aria-live="polite">
             <span data-look-count>Choose a piece</span>
             <strong data-look-total></strong>
           </div>
           <button type="button" class="zt-outfit__add" data-look-add disabled>
-            <span>Add outfit to cart</span>
+            <span data-look-add-label>Add selected pieces</span>
             <span aria-hidden="true">{{ 'icon-arrow.svg' | inline_asset_content }}</span>
           </button>
           <p data-look-message role="alert" hidden></p>
           <a data-look-cart href="{{ cart_url }}" hidden>View cart</a>
         </div>
-      </div>
+        <ul class="zt-outfit__board-items" data-look-board-items aria-label="Pieces to add" hidden></ul>
+        <p class="zt-outfit__board-empty" data-look-board-empty hidden>Pieces you select will appear here.</p>
+      </aside>
     </div>
   </ziad-complete-look>
 {%- endif -%}

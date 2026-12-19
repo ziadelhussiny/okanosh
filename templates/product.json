@@ -12,7 +12,6 @@
     "main": {
       "type": "main-product",
       "blocks": {
-        "vendor": { "type": "text", "settings": { "text": "{{ product.vendor }}", "text_style": "uppercase" } },
         "title": { "type": "title", "settings": {} },
         "price": { "type": "price", "settings": {} },
         "wishlist": { "type": "wishlist", "settings": {} },
@@ -26,28 +25,35 @@
         "care": { "type": "collapsible_tab", "settings": { "heading": "Product care", "icon": "none", "content": "<h4>Dry clean recommended for all our products.<br>Do not tumble dry.<br>Do not bleach.<br>Avoid machine washing.<br>Wash inside out.<br>Iron on low heat (max 40°C).</h4>", "page": "" } },
         "share": { "type": "share", "settings": { "share_label": "Share" } }
       },
-      "block_order": ["vendor", "title", "price", "wishlist", "variant_picker", "size_chart", "quantity_selector", "buy_buttons", "assurance", "description", "returns", "care", "share"],
+      "block_order": ["title", "price", "variant_picker", "size_chart", "quantity_selector", "buy_buttons", "wishlist", "assurance", "description", "returns", "care", "share"],
       "settings": {
+        "editorial_layout": true,
         "enable_sticky_info": true,
         "color_scheme": "scheme-1",
-        "media_size": "medium",
+        "media_size": "large",
         "constrain_to_viewport": true,
-        "media_fit": "contain",
+        "media_fit": "cover",
         "gallery_layout": "thumbnail",
         "mobile_thumbnails": "show",
         "media_position": "left",
         "image_zoom": "lightbox",
         "hide_variants": true,
         "enable_video_looping": false,
-        "padding_top": 36,
-        "padding_bottom": 12
+        "padding_top": 12,
+        "padding_bottom": 18
       }
     },
     "complete_look": {
       "type": "ziad-complete-look",
       "settings": {
-        "heading": "Complete the look",
+        "heading": "Build the look.",
         "product_limit": 3
+      }
+    },
+    "product_details": {
+      "type": "ziad-product-details",
+      "settings": {
+        "heading": "Product details."
       }
     },
     "related-products": {
@@ -78,5 +84,5 @@
       }
     }
   },
-  "order": ["main", "complete_look", "related-products", "recently-viewed"]
+  "order": ["main", "complete_look", "product_details", "related-products", "recently-viewed"]
 }

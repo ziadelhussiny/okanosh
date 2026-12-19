@@ -1,0 +1,18 @@
+{%- liquid
+  assign shade = piece.metafields.custom.look_colour.value
+  if shade == blank
+    assign words = piece.title | handleize | split: '-'
+    assign palette = 'black,white,cream,ivory,beige,brown,burgundy,red,coral,pink,navy,blue,indigo,grey,gray,charcoal,olive,green,yellow' | split: ','
+    for word in words
+      if palette contains word
+        if shade != blank and shade != word
+          assign shade = ''
+          break
+        endif
+        assign shade = word
+      endif
+    endfor
+    assign shade = shade | capitalize
+  endif
+  echo shade
+-%}

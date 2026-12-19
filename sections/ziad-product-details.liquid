@@ -1,0 +1,159 @@
+{%- if product.description != blank -%}
+  {%- liquid
+    assign detail_image = product.metafields.custom.detail_image.value
+    if detail_image == blank and product.has_only_default_variant
+      assign detail_image = product.images[1]
+    endif
+  -%}
+  <section class="zt-piece-details" id="OkanoshProductDetails" aria-labelledby="ProductDetailsHeading-{{ section.id }}">
+    <div class="zt-piece-details__inner{% if detail_image != blank %} zt-piece-details__inner--with-image{% endif %}">
+      {%- if detail_image != blank -%}
+        <figure class="zt-piece-details__media">
+          {{ detail_image | image_url: width: 1050 | image_tag: widths: '360, 540, 720, 1050', sizes: '(min-width: 990px) 36vw, 100vw', loading: 'lazy', alt: detail_image.alt }}
+          <figcaption>Detail photograph &middot; {{ product.title | escape }}</figcaption>
+        </figure>
+      {%- endif -%}
+      <div class="zt-piece-details__copy">
+        <p class="zt-piece-details__eyebrow">02 &middot; Craftsmanship &amp; Fit</p>
+        <h2 id="ProductDetailsHeading-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+        <div class="rte">{{ product.description }}</div>
+        <dl class="zt-piece-details__highlights" aria-label="Garment care and service">
+          <div>
+            <dt>Care</dt>
+            <dd>Dry clean recommended</dd>
+          </div>
+          <div>
+            <dt>Pressing</dt>
+            <dd>Iron low heat (max 40°C)</dd>
+          </div>
+          <div>
+            <dt>Exchange</dt>
+            <dd>24-hour request window</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+{%- endif -%}
+
+{% stylesheet %}
+  .zt-piece-details {
+    scroll-margin-block-start: 9rem;
+    background: #fbf6ef;
+    color: #352a25;
+    border-block-end: 1px solid #dbc8bd;
+  }
+
+  .zt-piece-details__inner {
+    display: grid;
+    max-width: 144rem;
+    margin-inline: auto;
+    padding: clamp(4.4rem, 7vw, 10rem) var(--ziad-gutter);
+    gap: clamp(2.8rem, 6vw, 8.4rem);
+  }
+
+  .zt-piece-details__copy {
+    align-self: center;
+    max-width: 68ch;
+  }
+
+  .zt-piece-details__eyebrow {
+    margin: 0 0 .9rem;
+    color: #8c4a3d;
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+  }
+
+  .zt-piece-details__copy > h2 {
+    margin: 0 0 2rem;
+    color: inherit;
+    font-family: var(--font-heading-family, Georgia, serif);
+    font-size: clamp(3.4rem, 4.8vw, 5.8rem);
+    font-weight: 400;
+    letter-spacing: -.04em;
+    line-height: 1;
+  }
+
+  .zt-piece-details__copy > .rte {
+    max-width: 60ch;
+    padding-block-start: 1.8rem;
+    border-block-start: 1px solid #bc7969;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+
+  .zt-piece-details__highlights {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.4rem;
+    margin: 2.6rem 0 0;
+    padding-block: 1.4rem;
+    border-block: 1px solid #dbc8bd;
+  }
+  .zt-piece-details__highlights dt {
+    margin: 0 0 .35rem;
+    color: #645047;
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  .zt-piece-details__highlights dd {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 600;
+  }
+
+  .zt-piece-details__media {
+    margin: 0;
+  }
+
+  .zt-piece-details__media img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    max-height: 62rem;
+    border: 1px solid #dbc8bd;
+    object-fit: cover;
+    object-position: center 25%;
+  }
+
+  .zt-piece-details__media figcaption {
+    margin-top: .8rem;
+    color: #645047;
+    font-size: 1.15rem;
+    letter-spacing: .06em;
+  }
+
+  @media (min-width: 990px) {
+    .zt-piece-details__inner--with-image {
+      grid-template-columns: minmax(0, .85fr) minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 989px) {
+    .zt-piece-details__copy { grid-row: 1; }
+    .zt-piece-details__media img { max-height: 44rem; }
+  }
+
+  @media (max-width: 549px) {
+    .zt-piece-details__highlights { grid-template-columns: 1fr; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Okanosh product details",
+  "tag": "section",
+  "class": "section",
+  "limit": 1,
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Product details" }
+  ],
+  "presets": [{ "name": "Okanosh product details" }]
+}
+{% endschema %}

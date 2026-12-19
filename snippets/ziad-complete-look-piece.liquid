@@ -1,69 +1,35 @@
-{%- assign colour_index = -1 -%}
-{%- assign size_index = -1 -%}
-{%- for option in piece.options_with_values -%}
-  {%- assign option_name = option.name | downcase -%}
-  {%- if option_name == 'color' or option_name == 'colour' -%}
-    {%- assign colour_index = forloop.index0 -%}
-  {%- elsif option_name == 'size' -%}
-    {%- assign size_index = forloop.index0 -%}
-  {%- endif -%}
-{%- endfor -%}
-{%- assign primary_image = piece.featured_image -%}
-{%- assign alternate_image = piece.images[1] -%}
-{%- assign piece_select_id = 'LookVariant-' | append: section_id | append: '-' | append: piece.id -%}
-{%- assign available_variants = '' -%}
-{%- assign variant_count = 0 -%}
-{%- unless piece.requires_selling_plan -%}
-  {%- for variant in piece.variants -%}
-    {%- assign minimum = variant.quantity_rule.min | default: 1 -%}
-    {%- if variant.available and minimum == 1 and variant.requires_selling_plan != true -%}
-      {%- assign variant_count = variant_count | plus: 1 -%}
-      {%- assign variant_colour = '' -%}
-      {%- assign variant_size = '' -%}
-      {%- assign swatch_value = '' -%}
-      {%- if colour_index >= 0 -%}{%- assign variant_colour = variant.options[colour_index] -%}{%- endif -%}
-      {%- if size_index >= 0 -%}{%- assign variant_size = variant.options[size_index] -%}{%- endif -%}
-      {%- if colour_index >= 0 -%}
-        {%- for opt in piece.options_with_values -%}
-          {%- assign opt_name = opt.name | downcase -%}
-          {%- if opt_name == 'color' or opt_name == 'colour' -%}
-            {%- for val in opt.values -%}
-              {%- if val.value == variant_colour -%}
-                {%- if val.swatch.color -%}
-                  {%- assign swatch_value = 'rgb(' | append: val.swatch.color.rgb | append: ')' -%}
-                {%- elsif val.swatch.image -%}
-                  {%- assign swatch_value = 'url(' | append: (val.swatch.image | image_url: width: 40) | append: ')' -%}
-                {%- endif -%}
-                {%- break -%}
-              {%- endif -%}
-            {%- endfor -%}
-          {%- endif -%}
-        {%- endfor -%}
-      {%- endif -%}
-      {%- if variant_count == 1 and colour_index >= 0 -%}{%- assign piece_colour = variant_colour -%}{%- endif -%}
-      <option value="{{ variant.id }}"
-        data-amount="{{ variant.price }}"
-        data-money="{{ variant.price | money | escape }}"
-        data-colour="{{ variant_colour | escape }}"
-        data-size="{{ variant_size | escape }}"
-        data-url="{{ variant.url | escape }}"
-        data-stock="{{ variant.inventory_quantity }}"
-        data-swatch="{{ swatch_value | escape }}"
-        {%- if variant.featured_image != blank %}data-image="{{ variant.featured_image | image_url: width: 520 }}"{% endif %}>
-        {% if piece.has_only_default_variant %}One size{% else %}{{ variant.title | escape }}{% endif %}
-      </option>
-    {%- endif -%}
-  {%- endfor -%}
-{%- endunless -%}
-<article class="zt-outfit-piece" data-look-piece>
+{%- liquid
+  assign colour_index = -1
+  assign size_index = -1
+  assign recognized_options = 0
+  for option in piece.options_with_values
+    assign option_name = option.name | downcase
+    if option_name == 'color' or option_name == 'colour'
+      assign colour_index = forloop.index0
+      assign recognized_options = recognized_options | plus: 1
+    elsif option_name == 'size'
+      assign size_index = forloop.index0
+      assign recognized_options = recognized_options | plus: 1
+    endif
+  endfor
+  capture default_shade
+    render 'ziad-look-colour', piece: piece
+  endcapture
+  assign colour_option = piece.options_with_values[colour_index]
+  assign primary_image = piece.featured_image
+  assign alternate_image = piece.images[1]
+  assign piece_select_id = 'LookVariant-' | append: section_id | append: '-' | append: piece.id
+-%}
+<article class="zt-outfit-piece" id="LookPiece-{{ section_id }}-{{ piece.id }}" data-look-piece="{{ piece.id }}">
   <a class="zt-outfit-piece__image" href="{{ piece.url }}" tabindex="-1" aria-hidden="true" data-look-image-link>
+    <span class="zt-outfit-piece__badge" data-look-badge>{{ piece.type | default: 'Pairing piece' | escape }}</span>
     {%- if primary_image != blank -%}
-      {{ primary_image | image_url: width: 520 | image_tag: widths: '180, 260, 380, 520', sizes: '(min-width: 990px) 24vw, 48vw', loading: 'lazy', alt: '' }}
+      {{ primary_image | image_url: width: 640 | image_tag: widths: '240, 360, 520, 640', sizes: '(min-width: 990px) 22vw, 72vw', loading: 'lazy', alt: '' }}
     {%- else -%}
       {{ 'product-apparel-1' | placeholder_svg_tag }}
     {%- endif -%}
     {%- if alternate_image != blank -%}
-      {{ alternate_image | image_url: width: 520 | image_tag: class: 'zt-outfit-piece__alternate', widths: '180, 260, 380, 520', sizes: '(min-width: 990px) 24vw, 48vw', loading: 'lazy', alt: '' }}
+      {{ alternate_image | image_url: width: 640 | image_tag: class: 'zt-outfit-piece__alternate', widths: '240, 360, 520, 640', sizes: '(min-width: 990px) 22vw, 72vw', loading: 'lazy', alt: '' }}
     {%- endif -%}
   </a>
   <div class="zt-outfit-piece__details">
@@ -73,71 +39,51 @@
     </div>
     <p class="zt-outfit-piece__match" data-look-match hidden></p>
     {%- unless piece.requires_selling_plan -%}
-      {%- if variant_count > 0 -%}
-        {%- if show_stock == 'true' -%}
-          {%- assign in_stock_count = 0 -%}
-          {%- for variant in piece.variants -%}
-            {%- assign minimum = variant.quantity_rule.min | default: 1 -%}
-            {%- if variant.available and minimum == 1 and variant.requires_selling_plan != true -%}
-              {%- assign in_stock_count = in_stock_count | plus: 1 -%}
+      {%- capture available_variants -%}
+        {%- for variant in piece.variants -%}
+          {%- assign minimum = variant.quantity_rule.min | default: 1 -%}
+          {%- if variant.available and minimum == 1 and variant.requires_selling_plan != true -%}
+            {%- assign variant_colour = default_shade -%}
+            {%- assign variant_size = '' -%}
+            {%- if colour_index >= 0 -%}{%- assign variant_colour = variant.options[colour_index] -%}{%- endif -%}
+            {%- if size_index >= 0 -%}{%- assign variant_size = variant.options[size_index] -%}{%- endif -%}
+            {%- assign swatch = blank -%}
+            {%- if colour_index >= 0 -%}
+              {%- for value in colour_option.values -%}
+                {%- assign name = value.name | default: value -%}
+                {%- if name == variant_colour -%}
+                  {%- assign swatch = value.swatch -%}
+                  {%- break -%}
+                {%- endif -%}
+              {%- endfor -%}
             {%- endif -%}
-          {%- endfor -%}
-          <span class="zt-stock{%- if in_stock_count == 0 %} zt-stock--out{%- elsif in_stock_count <= 2 %} zt-stock--low{%- else %} zt-stock--ok{%- endif -%}" data-look-stock>
-            {%- if in_stock_count == 0 -%}Out of stock{%- elsif in_stock_count <= 2 -%}Low stock: {{ in_stock_count }} left{%- else -%}In stock{%- endif -%}
-          </span>
-        {%- endif -%}
-        {%- if colour_index >= 0 -%}
-          <div class="zt-swatches" data-look-swatches>
-            {%- for variant in piece.variants -%}
-              {%- assign minimum = variant.quantity_rule.min | default: 1 -%}
-              {%- if variant.available and minimum == 1 and variant.requires_selling_plan != true -%}
-                {%- assign variant_colour = '' -%}
-                {%- if colour_index >= 0 -%}{%- assign variant_colour = variant.options[colour_index] -%}{%- endif -%}
-                {%- assign swatch_value = '' -%}
-                {%- for opt in piece.options_with_values -%}
-                  {%- assign opt_name = opt.name | downcase -%}
-                  {%- if opt_name == 'color' or opt_name == 'colour' -%}
-                    {%- for val in opt.values -%}
-                      {%- if val.value == variant_colour -%}
-                        {%- if val.swatch.color -%}
-                          {%- assign swatch_value = 'rgb(' | append: val.swatch.color.rgb | append: ')' -%}
-                        {%- elsif val.swatch.image -%}
-                          {%- assign swatch_value = 'url(' | append: (val.swatch.image | image_url: width: 40) | append: ')' -%}
-                        {%- endif -%}
-                        {%- break -%}
-                      {%- endif -%}
-                    {%- endfor -%}
-                  {%- endif -%}
-                {%- endfor -%}
-                <button class="zt-swatch" data-look-swatch data-value="{{ variant_colour | escape }}" data-variant-id="{{ variant.id }}" style="--swatch--background: {{ swatch_value }};" aria-label="{{ variant_colour }}" type="button"></button>
-              {%- endif -%}
-            {%- endfor -%}
-          </div>
-        {%- endif -%}
-        {%- if size_index >= 0 -%}
-          <div class="zt-sizes" data-look-sizes>
-            {%- for variant in piece.variants -%}
-              {%- assign minimum = variant.quantity_rule.min | default: 1 -%}
-              {%- if variant.available and minimum == 1 and variant.requires_selling_plan != true -%}
-                {%- assign variant_size = '' -%}
-                {%- if size_index >= 0 -%}{%- assign variant_size = variant.options[size_index] -%}{%- endif -%}
-                <button class="zt-size" data-look-size data-value="{{ variant_size | escape }}" data-variant-id="{{ variant.id }}" type="button">{{ variant_size }}</button>
-              {%- endif -%}
-            {%- endfor -%}
-          </div>
-        {%- endif -%}
-        <label class="visually-hidden" for="{{ piece_select_id }}">Choose an option for {{ piece.title | escape }}</label>
-        <select id="{{ piece_select_id }}" data-look-select hidden>
-          <option value="">Choose an option</option>
-          {{ available_variants }}
-        </select>
-        <label class="zt-outfit-piece__pick" data-look-pick hidden>
-          <input type="checkbox" data-look-include disabled>
-          <span>Include this piece<span class="visually-hidden">, {{ piece.title | escape }}</span></span>
-        </label>
-      {%- else -%}
-        <a href="{{ piece.url }}" class="zt-outfit-piece__details-link">View purchase options</a>
-      {%- endif -%}
+            <option value="{{ variant.id }}" data-amount="{{ variant.price }}" data-money="{{ variant.price | money | escape }}"
+              data-colour="{{ variant_colour | escape }}" data-size="{{ variant_size | escape }}"
+              {% if swatch.color %}data-swatch="rgb({{ swatch.color.rgb }})"{% endif %}
+              {% if show_stock and variant.inventory_management != blank and variant.inventory_policy == 'deny' and variant.inventory_quantity > 0 and variant.inventory_quantity <= 2 %}data-stock="{{ variant.inventory_quantity }}"{% endif %}
+              data-url="{{ variant.url | escape }}"
+              {% if variant.featured_image != blank %}data-image="{{ variant.featured_image | image_url: width: 520 }}"{% endif %}>
+              {% if piece.has_only_default_variant %}One size{% else %}{{ variant.title | escape }}{% endif %}
+            </option>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endcapture -%}
     {%- endunless -%}
+    {%- if available_variants != blank -%}
+      <label class="visually-hidden" for="{{ piece_select_id }}">Choose an option for {{ piece.title | escape }}</label>
+      <select id="{{ piece_select_id }}" data-look-select
+        {% if piece.has_only_default_variant %}data-look-one-size{% elsif recognized_options < piece.options_with_values.size %}data-look-combined{% endif %} hidden>
+        <option value="">Choose an option</option>
+        {{ available_variants }}
+      </select>
+      <div class="zt-outfit-piece__controls" data-look-controls hidden></div>
+      <p class="zt-outfit-piece__stock" data-look-stock hidden></p>
+      <label class="zt-outfit-piece__pick" data-look-pick hidden>
+        <input type="checkbox" data-look-include disabled>
+        <span>Include this piece<span class="visually-hidden">, {{ piece.title | escape }}</span></span>
+      </label>
+    {%- else -%}
+      <a href="{{ piece.url }}" class="zt-outfit-piece__details-link">View purchase options</a>
+    {%- endif -%}
   </div>
 </article>
