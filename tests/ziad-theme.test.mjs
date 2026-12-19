@@ -366,3 +366,21 @@ test('collection and about pages use editorial layout and navigation', async () 
   assert.equal(parsedAbout.sections.story.type, 'ziad-about-editorial');
   assert.match(aboutSection, /zt-about__pillars/);
 });
+
+test('home includes interactive runway lookbook and manifesto, and collection grid has model/garment toggle', async () => {
+  const [indexTemplate, runway, manifesto, colGrid, css] = await Promise.all([
+    read('templates/index.json'),
+    read('sections/ziad-runway.liquid'),
+    read('sections/ziad-manifesto.liquid'),
+    read('sections/main-collection-product-grid.liquid'),
+    read('assets/ziad-theme.css'),
+  ]);
+
+  const parsedIndex = parseJsonc(indexTemplate);
+  assert.ok(parsedIndex.order.includes('ziad_runway'));
+  assert.ok(parsedIndex.order.includes('ziad_manifesto'));
+  assert.match(runway, /customElements\.define\('ziad-runway'/);
+  assert.match(manifesto, /data-manifesto-text/);
+  assert.match(colGrid, /zt-collection-viewbar/);
+  assert.match(css, /\.zt-collection--garment/);
+});

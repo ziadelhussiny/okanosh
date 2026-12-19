@@ -141,6 +141,25 @@
         "quick_add": "standard"
       }
     },
+    "ziad_runway": {
+      "type": "ziad-runway",
+      "settings": {
+        "eyebrow": "Interactive Lookbook · Click any look",
+        "heading": "Cairo Runway Edit",
+        "collection": "fw-27",
+        "color_scheme": "scheme-1"
+      }
+    },
+    "ziad_manifesto": {
+      "type": "ziad-manifesto",
+      "settings": {
+        "left_label": "Cairo, Egypt",
+        "center_label": "Scroll to read",
+        "right_label": "Okanosh House",
+        "statement": "We believe the strongest wardrobes are built through ease, not excess. Every silhouette is cut to move with you, hold its form, and feel unmistakably yours.",
+        "subline": "Contemporary Egyptian womenswear for the young, confident, and expressive woman."
+      }
+    },
     "ziad_community": {
       "type": "ziad-community",
       "blocks": {
@@ -274,6 +293,8 @@
     "ziad_identity",
     "ziad_collections",
     "ziad_product_edit",
+    "ziad_runway",
+    "ziad_manifesto",
     "ziad_community",
     "ziad_brand",
     "ziad_creators",

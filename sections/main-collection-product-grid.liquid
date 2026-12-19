@@ -120,6 +120,16 @@
           </aside>
         {%- endif -%}
 
+        {%- if section.settings.show_secondary_image and collection.products.size > 0 -%}
+          <div class="zt-collection-viewbar page-width">
+            <span class="zt-collection-viewbar__count">{{ collection.products_count }} pieces</span>
+            <div class="zt-collection-viewbar__modes" role="group" aria-label="Product card view">
+              <button type="button" data-collection-view="model" aria-pressed="true">On model</button>
+              <button type="button" data-collection-view="garment" aria-pressed="false">Garment view</button>
+            </div>
+          </div>
+        {%- endif -%}
+
         <div
           class="product-grid-container{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
           id="ProductGridContainer"

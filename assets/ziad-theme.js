@@ -579,7 +579,7 @@ document.addEventListener('click', (event) => {
   }
 
   const targets = document.querySelectorAll(
-    '.zt-hero__content > *, .zt-collection-card, .zt-product-edit__item, .zt-review, .zt-piece-details__copy > *, .zt-outfit-piece, .collection-hero__text-wrapper > *, .zt-about__pillar, .product-grid .grid__item, .zt-pdp-editorial .product__info-container > .product__title, .zt-pdp-editorial .product__info-container > .zt-pdp-specs'
+    '.zt-hero__content > *, .zt-collection-card, .zt-product-edit__item, .zt-review, .zt-piece-details__copy > *, .zt-outfit-piece, .collection-hero__text-wrapper > *, .zt-about__pillar, .product-grid .grid__item, .collection-list .grid__item, .zt-pdp-editorial .product__info-container > .product__title, .zt-pdp-editorial .product__info-container > .zt-pdp-specs, .zt-return__steps li, .cart-item'
   );
   if (!targets.length) return;
 
@@ -608,4 +608,41 @@ document.addEventListener('click', (event) => {
   window.setTimeout(() => {
     targets.forEach((el) => el.classList.add('is-revealed'));
   }, 1200);
+
+  // Scroll-driven word-by-word Manifesto fill
+  document.querySelectorAll('[data-manifesto-text]').forEach((el) => {
+    const words = el.textContent.trim().split(/\s+/).filter(Boolean);
+    if (!words.length) return;
+    const spans = words.map((word, idx) => {
+      const span = document.createElement('span');
+      span.className = 'zt-manifesto__word';
+      span.textContent = idx < words.length - 1 ? `${word} ` : word;
+      if (reduced) span.classList.add('is-lit');
+      return span;
+    });
+    el.replaceChildren(...spans);
+    if (reduced) return;
+
+    const updateWords = () => {
+      const rect = el.getBoundingClientRect();
+      const progress = Math.min(1, Math.max(0, (window.innerHeight * 0.78 - rect.top) / Math.max(1, rect.height + window.innerHeight * 0.32)));
+      const litCount = Math.round(progress * spans.length);
+      spans.forEach((span, idx) => span.classList.toggle('is-lit', idx < litCount));
+    };
+    window.addEventListener('scroll', () => window.requestAnimationFrame(updateWords), { passive: true });
+    updateWords();
+  });
+  // Collection On-model / Garment view toggle
+  document.addEventListener('click', (event) => {
+    const viewBtn = event.target.closest('[data-collection-view]');
+    if (!viewBtn) return;
+    const bar = viewBtn.closest('.zt-collection-viewbar');
+    const grid = document.getElementById('ProductGridContainer');
+    if (!bar || !grid) return;
+    const isGarment = viewBtn.dataset.collectionView === 'garment';
+    grid.classList.toggle('zt-collection--garment', isGarment);
+    bar.querySelectorAll('[data-collection-view]').forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(btn === viewBtn));
+    });
+  });
 })();

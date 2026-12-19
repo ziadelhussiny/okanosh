@@ -1,0 +1,83 @@
+<section class="zt-manifesto" data-zt-manifesto aria-label="Brand manifesto">
+  <div class="zt-manifesto__bar">
+    <span>{{ section.settings.left_label | escape }}</span>
+    <span class="zt-manifesto__scroll">{{ section.settings.center_label | escape }}</span>
+    <span>{{ section.settings.right_label | escape }}</span>
+  </div>
+  <div class="zt-manifesto__inner">
+    <p class="zt-manifesto__statement" data-manifesto-text>{{ section.settings.statement | escape }}</p>
+    {%- if section.settings.subline != blank -%}
+      <p class="zt-manifesto__sub">{{ section.settings.subline | escape }}</p>
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .zt-manifesto {
+    background: #352a25;
+    color: #f8f3ef;
+    border-block: 1px solid rgba(248, 243, 239, 0.16);
+  }
+  .zt-manifesto__bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.2rem;
+    padding: 1.6rem var(--ziad-gutter, 2rem);
+    border-bottom: 1px solid rgba(248, 243, 239, 0.14);
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: rgba(248, 243, 239, 0.65);
+  }
+  .zt-manifesto__scroll { color: #e5cbc3; }
+  .zt-manifesto__inner {
+    max-width: 110rem;
+    margin-inline: auto;
+    padding: clamp(6rem, 11vw, 13rem) var(--ziad-gutter, 2rem);
+    text-align: center;
+  }
+  .zt-manifesto__statement {
+    margin: 0;
+    font-family: var(--font-heading-family, Georgia, serif);
+    font-size: clamp(2.8rem, 4.4vw, 5.4rem);
+    font-weight: 400;
+    line-height: 1.24;
+    letter-spacing: -.03em;
+    text-wrap: balance;
+  }
+  .zt-manifesto__word {
+    color: rgba(248, 243, 239, 0.28);
+    transition: color 240ms ease;
+  }
+  .zt-manifesto__word.is-lit {
+    color: #f8f3ef;
+  }
+  .zt-manifesto__sub {
+    margin: 3.6rem auto 0;
+    max-width: 48ch;
+    color: #e5cbc3;
+    font-size: 1.6rem;
+    line-height: 1.55;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .zt-manifesto__word { color: #f8f3ef; transition: none; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Okanosh Manifesto",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    { "type": "text", "id": "left_label", "label": "Left label", "default": "Cairo, Egypt" },
+    { "type": "text", "id": "center_label", "label": "Center label", "default": "Scroll to read" },
+    { "type": "text", "id": "right_label", "label": "Right label", "default": "Okanosh House" },
+    { "type": "textarea", "id": "statement", "label": "Manifesto statement", "default": "We believe the strongest wardrobes are built through ease, not excess. Every silhouette is cut to move with you, hold its form, and feel unmistakably yours." },
+    { "type": "text", "id": "subline", "label": "Subline", "default": "Contemporary Egyptian womenswear for the young, confident, and expressive woman." }
+  ],
+  "presets": [{ "name": "Okanosh Manifesto" }]
+}
+{% endschema %}
