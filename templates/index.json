@@ -30,7 +30,9 @@
         "text": "<p>Textured knits and easy layers for Cairo’s cooler days.</p>",
         "button_label": "Shop FW27",
         "button_link": "shopify://collections/fw-27",
-        "color_scheme": "scheme-1"
+        "color_scheme": "scheme-1",
+        "enable_cinema": true,
+        "motion_intensity": "cinematic"
       }
     },
     "ziad_identity": {
@@ -43,6 +45,27 @@
         "link_label": "",
         "link": "",
         "color_scheme": "scheme-1"
+      }
+    },
+    "ziad_product_edit": {
+      "type": "ziad-product-edit",
+      "settings": {
+        "collection": "fw-27",
+        "products_to_show": 8,
+        "folio_brand": "Okanosh",
+        "folio_season": "Fall & Winter 2027",
+        "folio_number": "N° 27",
+        "folio_note": "The seasonal edit",
+        "kicker": "Get to know FW27",
+        "heading": "The FW27",
+        "heading_accent": "edit.",
+        "note": "<p><strong>Crisp linen in deep red, sculpted zip knits and warm neutrals</strong> — the pieces defining the season, styled for Cairo days and cool evenings.</p>",
+        "header_link_label": "View the full collection",
+        "footer_link_label": "View all FW27 pieces",
+        "collection_link": "shopify://collections/fw-27",
+        "enable_view_toggle": true,
+        "show_style_details": true,
+        "quick_add": "standard"
       }
     },
     "ziad_collections": {
@@ -120,34 +143,15 @@
         "color_scheme": "scheme-1"
       }
     },
-    "ziad_product_edit": {
-      "type": "ziad-product-edit",
-      "settings": {
-        "collection": "fw-27",
-        "products_to_show": 8,
-        "folio_brand": "Okanosh",
-        "folio_season": "Fall & Winter 2027",
-        "folio_number": "N° 27",
-        "folio_note": "The seasonal edit",
-        "kicker": "Get to know FW27",
-        "heading": "The FW27",
-        "heading_accent": "edit.",
-        "note": "<p><strong>Crisp linen in deep red, sculpted zip knits and warm neutrals</strong> — the pieces defining the season, styled for Cairo days and cool evenings.</p>",
-        "header_link_label": "View the full collection",
-        "footer_link_label": "View all FW27 pieces",
-        "collection_link": "shopify://collections/fw-27",
-        "enable_view_toggle": true,
-        "show_style_details": true,
-        "quick_add": "standard"
-      }
-    },
     "ziad_runway": {
       "type": "ziad-runway",
       "settings": {
         "eyebrow": "Interactive Lookbook · Click any look",
         "heading": "Cairo Runway Edit",
         "collection": "fw-27",
-        "color_scheme": "scheme-1"
+        "color_scheme": "scheme-1",
+        "enable_cinema": true,
+        "motion_intensity": "cinematic"
       }
     },
     "ziad_manifesto": {
@@ -157,7 +161,9 @@
         "center_label": "Scroll to read",
         "right_label": "Okanosh House",
         "statement": "We believe the strongest wardrobes are built through ease, not excess. Every silhouette is cut to move with you, hold its form, and feel unmistakably yours.",
-        "subline": "Contemporary Egyptian womenswear for the young, confident, and expressive woman."
+        "subline": "Contemporary Egyptian womenswear for the young, confident, and expressive woman.",
+        "enable_cinema": true,
+        "motion_intensity": "cinematic"
       }
     },
     "ziad_community": {
@@ -247,9 +253,19 @@
       "settings": {
         "collection": "fw-27",
         "products_to_show": 4,
+        "folio_brand": "Okanosh",
+        "folio_season": "Fall & Winter 2027",
+        "folio_number": "N° 27",
+        "folio_note": "The seasonal edit",
+        "kicker": "Get to know FW27",
         "heading": "All",
         "heading_accent": "Products",
+        "note": "<p><strong>Crisp linen in deep red, sculpted zip knits and warm neutrals</strong> — the pieces defining the season, styled for Cairo days and cool evenings.</p>",
+        "header_link_label": "View the full collection",
+        "footer_link_label": "View all FW27 pieces",
+        "collection_link": "",
         "enable_view_toggle": true,
+        "show_style_details": true,
         "quick_add": "standard"
       }
     },
@@ -291,8 +307,8 @@
   "order": [
     "ziad_hero",
     "ziad_identity",
-    "ziad_collections",
     "ziad_product_edit",
+    "ziad_collections",
     "ziad_runway",
     "ziad_manifesto",
     "ziad_community",
